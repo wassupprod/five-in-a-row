@@ -82,6 +82,7 @@ section{display:flex;flex-direction:column;gap:18px}
 .spacer{flex:1}
 .idk{align-self:center}
 .copyBox[hidden]{display:none}
+.fixnote{font-size:14px;color:var(--ink)}
 .linkish{background:none;border:0;padding:0;color:var(--soft);font-size:13px;text-decoration:underline;text-align:left}
 #sheet,#pracSheet,.item{touch-action:pan-y}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px);font-size:14px}
@@ -383,13 +384,36 @@ function makeStore(){
 /* ---------- answers ---------- */
 function norm(s){
   return String(s).toLowerCase().replace(/[’‘`´]/g,"'")
+    .replace(/\b(do|does|did|is|are|was|were|could|would|should|have|has|had)nt\b/g,"$1 not").replace(/\bcant\b/g,"cannot").replace(/\bim\b/g,"i am").replace(/\bive\b/g,"i have")
+    .replace(/\b(that|what|where)s\b/g,"$1 is").replace(/\bits\b/g,"it is").replace(/\blets\b/g,"let's").replace(/\bid\b/g,"i'd").replace(/^ill\b/,"i will").replace(/\b(you|they|we)re\b/g,m=>m==="were"?m:m.slice(0,-2)+" are")
     .replace(/\bcan't\b/g,"cannot").replace(/\bcan not\b/g,"cannot").replace(/\bwon't\b/g,"will not").replace(/n't\b/g," not")
     .replace(/\bi'm\b/g,"i am").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'ll\b/g," will")
     .replace(/\b(it|that|what|he|she|there|here|where|how|who)'s\b/g,"$1 is")
     .replace(/[^\p{L}\p{N}' ]+/gu," ").replace(/\s+/g," ").trim();
 }
 const alts=en=>String(en).split(/\s+\/\s+/).map(s=>s.trim()).filter(Boolean);
-const accepts=(en,typed)=>alts(en).some(a=>norm(a)===norm(typed));
+/* Exact answers pass. Close ones pass too, with a note: a small extra or missing word, or a one-letter slip. */
+const SOFT=new Set(["please","just","really","very","so","well","then","a","an","the","some","sir","madam"]);
+function lev(a,b){
+  const m=a.length,n=b.length;let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}
+  return prev[n];
+}
+function minus(x,y){const rest=y.slice(),out=[];x.forEach(w=>{const i=rest.indexOf(w);if(i>=0)rest.splice(i,1);else out.push(w)});return out}
+function judge(en,typed,nf){
+  nf=nf||norm;const t=nf(typed),list=alts(en).map(nf),tw=t.split(" "),q=ws=>ws.map(w=>"“"+w+"”").join(", ");
+  if(list.includes(t))return {ok:true,note:""};
+  const hard=ws=>ws.filter(w=>!SOFT.has(w)).join(" ");
+  for(const a of list){const aw=a.split(" ");
+    if(hard(aw)&&hard(aw)===hard(tw)){const more=minus(tw,aw),less=minus(aw,tw);
+      return {ok:true,note:[more.length?"You added "+q(more)+": not needed here.":"",less.length?"You left out "+q(less)+".":""].filter(Boolean).join(" ")}}}
+  for(const a of list){const aw=a.split(" ");if(aw.length!==tw.length)continue;
+    const bad=aw.map((w,i)=>[w,tw[i]]).filter(x=>x[0]!==x[1]);
+    if(bad.length===1&&bad[0][0].length>=5&&bad[0][1].length>=4&&lev(bad[0][0],bad[0][1])<=(bad[0][0].length>=8?2:1))
+      return {ok:true,note:"Check the spelling: you wrote “"+bad[0][1]+"” for “"+bad[0][0]+"”."}}
+  return {ok:false,note:""};
+}
+const accepts=(en,typed)=>judge(en,typed).ok;
 const hintOf=en=>(alts(en)[0]||"").split(" ").map(w=>w[0]+w.slice(1).replace(/[\p{L}\p{N}]/gu,"·")).join(" ");
 
 function tally(n,size){
@@ -424,14 +448,14 @@ function current(){return phrases.get(play.ids[play.i])}
 function check(giveUp){
   const p=current(),inp=$("#answer");if(!p||!inp)return;
   const typed=giveUp===true?"":inp.value;if(giveUp!==true&&!typed.trim()){inp.focus();return}
-  const ok=giveUp!==true&&accepts(p.en,typed),d=today();let pts=0;
+  const verdict=giveUp===true?{ok:false,note:""}:judge(p.en,typed),ok=verdict.ok,d=today();let pts=0;
   p.seen++;p.last=Date.now();
   if(ok){p.right++;p.streak++;pts=play.hinted?PT_HINT:PT_RIGHT;
     if(p.streak>=NEED){p.status="won";p.wonOn=dayKey();pts+=PT_WON;d.learned++;play.won.push(p.id)}}
   else{p.streak=0;play.ids.push(p.id)}
   d.answers++;if(ok)d.right++;d.points+=pts;d.seconds+=Math.min(60,Math.round((Date.now()-play.q0)/1000));
   play.points+=pts;play.results.push(ok);
-  play.mode="feedback";play.last={ok,typed,pts};
+  play.mode="feedback";play.last={ok,typed,pts,note:verdict.note};
   savePhrase(p);saveToday();renderChrome();renderPlay();
 }
 function next(){
@@ -469,7 +493,7 @@ function renderPlay(){
     const p=current(),r=play.last;
     el.innerHTML='<div class="meta">'+themeChip(p.theme)+''+dotsHtml()+'</div>'+
       '<p class="fr">'+esc(p.fr)+'</p>'+
-      '<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>Right!</span></p>'
+      '<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>'+(r.note?"Accepted.":"Right!")+'</span></p>'+(r.note?'<p class="fixnote">'+esc(r.note)+'</p>':"")
            :'<p class="verdict ko">'+IC.cross+'<span>Not yet. The count starts again, and this one comes back before you finish.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
       '<p class="right">'+esc(p.en)+'</p></div>'+
       '<div class="row"><span class="pop">'+tally(Math.min(p.streak,5))+'</span><span class="note">'+(p.status==="won"?"Five in a row. Validated!":p.streak+" of 5 in a row")+'</span><span class="spacer"></span>'+
@@ -529,9 +553,8 @@ function pracNext(){
   prac.q=q;prac.lastKey=q.key||"";prac.mode="ask";prac.hinted=false;pracRender();
 }
 function pracOk(q,typed){
-  if(q.kind==="phrase")return accepts(q.ans,typed);
-  const bare=s=>norm(s).replace(/^(to|a|an|the|some) /,"");
-  return alts(q.ans).some(a=>bare(a)===bare(typed));
+  if(q.kind==="phrase")return judge(q.ans,typed);
+  return judge(q.ans,typed,s=>norm(s).replace(/^(to|a|an|the|some) /,""));
 }
 function pracRender(){
   const el=$("#pracSheet"),q=prac.q;if(!q)return;
@@ -546,14 +569,14 @@ function pracRender(){
     if(tab()==="practice")$("#pracAnswer").focus();
   }else{
     const r=prac.last;
-    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>Right!</span></p>':'<p class="verdict ko">'+IC.cross+'<span>Not quite. It will come back in a few questions.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
+    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>'+(r.note?"Accepted.":"Right!")+'</span></p>'+(r.note?'<p class="fixnote">'+esc(r.note)+'</p>':""):'<p class="verdict ko">'+IC.cross+'<span>Not quite. It will come back in a few questions.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
       '<p class="right">'+esc(q.ans)+'</p></div><div class="row"><span class="spacer"></span><button class="btn primary" id="pracNextBtn" type="button">Next</button></div>';
     $("#pracNextBtn").focus();
   }
 }
 $("#pracSheet").addEventListener("submit",e=>{
   e.preventDefault();const typed=$("#pracAnswer").value;if(!typed.trim()){$("#pracAnswer").focus();return}
-  const ok=pracOk(prac.q,typed);prac.total++;if(ok)prac.right++;else pracMiss();prac.last={ok,typed};prac.mode="feedback";pracRender();
+  const v=pracOk(prac.q,typed),ok=v.ok;prac.total++;if(ok)prac.right++;else pracMiss();prac.last={ok,typed,note:v.note};prac.mode="feedback";pracRender();
 });
 $("#pracSheet").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
