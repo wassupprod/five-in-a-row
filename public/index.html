@@ -16,18 +16,18 @@
 :root{
   --paper:#ffffff; --sheet:#ffffff; --tint:#f4f5fd; --ink:#2c2e45; --soft:#777c98; --rule:#e3e6f3;
   --accent:#5a54f5; --accent-d:#3d37c4; --accent-ink:#ffffff;
-  --good:#1fa968; --good-bg:#def7ea; --bad:#e8425a; --bad-bg:#ffe4e8; --sun:#f59a00; --sun-bg:#fff1d6; --sky:#1b9be6; --sky-bg:#def1fd;
+  --good:#1fa968; --good-d:#167a4b; --good-bg:#def7ea; --bad:#e8425a; --bad-bg:#ffe4e8; --sun:#f59a00; --sun-bg:#fff1d6; --sky:#1b9be6; --sky-bg:#def1fd;
   --display:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#14162b; --sheet:#1c1f3b; --tint:#23274a; --ink:#eef0ff; --soft:#a1a7cc; --rule:#30356a;
   --accent:#8d88ff; --accent-d:#5d57d8; --accent-ink:#14123a;
-  --good:#44d493; --good-bg:#173b2d; --bad:#ff7889; --bad-bg:#47212b; --sun:#ffc04d; --sun-bg:#42331a; --sky:#5cc3ff; --sky-bg:#1a3550; color-scheme:dark;}}
+  --good:#44d493; --good-d:#2a9c6a; --good-bg:#173b2d; --bad:#ff7889; --bad-bg:#47212b; --sun:#ffc04d; --sun-bg:#42331a; --sky:#5cc3ff; --sky-bg:#1a3550; color-scheme:dark;}}
 :root[data-theme="dark"]{
   --paper:#14162b; --sheet:#1c1f3b; --tint:#23274a; --ink:#eef0ff; --soft:#a1a7cc; --rule:#30356a;
   --accent:#8d88ff; --accent-d:#5d57d8; --accent-ink:#14123a;
-  --good:#44d493; --good-bg:#173b2d; --bad:#ff7889; --bad-bg:#47212b; --sun:#ffc04d; --sun-bg:#42331a; --sky:#5cc3ff; --sky-bg:#1a3550; color-scheme:dark;}
+  --good:#44d493; --good-d:#2a9c6a; --good-bg:#173b2d; --bad:#ff7889; --bad-bg:#47212b; --sun:#ffc04d; --sun-bg:#42331a; --sky:#5cc3ff; --sky-bg:#1a3550; color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font-family:var(--display);font-size:16px;line-height:1.45;font-weight:600;-webkit-text-size-adjust:100%}
@@ -75,6 +75,8 @@ section{display:flex;flex-direction:column;gap:18px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .btn{border:2px solid var(--rule);background:var(--sheet);padding:11px 20px;border-radius:14px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:14px;box-shadow:0 4px 0 var(--rule);color:var(--ink)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--accent-d)}
+.btn.go{background:var(--good);border-color:var(--good);color:var(--accent-ink);box-shadow:0 4px 0 var(--good-d);width:100%;padding:16px 20px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.go:not(:disabled):active{box-shadow:0 1px 0 var(--good-d)}
 .btn.small{padding:6px 12px;font-size:12px;box-shadow:0 3px 0 var(--rule);border-radius:11px}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--rule)}
@@ -537,10 +539,11 @@ function renderPlay(){
     const d=desk(),near=d.filter(p=>p.streak>0).sort((a,b)=>b.streak-a.streak).slice(0,5),waiting=[...phrases.values()].filter(p=>p.status==="won");
     if(!phrases.size){el.innerHTML='<p class="hello">No phrases yet</p><p class="note" style="background:var(--sheet)">Add your own in the Phrases tab, then come back to play.</p><div class="row"><a class="btn primary" href="#phrases" style="text-decoration:none">Add phrases</a></div>';return}
     el.innerHTML='<div class="hero">'+MASCOT+'<div><p class="hello">'+(today().right>=GOAL?"Goal done for today!":"Ready for today’s five?")+'</p></div></div>'+
+      '<button class="btn go" id="startBtn" type="button"'+(d.length?"":" disabled")+'>'+IC.play+'Start</button>'+
       (d.length?(near.length?'<p class="say">Closest to five</p>':"")+'<ul class="desk">'+near.map(p=>'<li><span class="lf">'+themeIcon(p.theme)+'<span>'+esc(p.fr)+'</span></span>'+tally(p.streak,24)+'</li>').join("")+'</ul>'
                :'<p class="note" style="background:var(--sheet)">Nothing left to practise in this theme. Add phrases or put some back in the quiz.</p>')+
       (waiting.length?waiting.map(decideHtml).join(""):"")+
-      '<div class="row"><span class="note" style="background:var(--sheet)">A round ends when every phrase is right.</span><span class="spacer"></span><button class="btn primary" id="startBtn" type="button"'+(d.length?"":" disabled")+'>Start</button></div>';
+      '<p class="note">A round ends when every phrase is right.</p>';
   }
 }
 $("#sheet").addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="askForm")check()});
