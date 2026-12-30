@@ -322,7 +322,7 @@ function makeStore(){
   const LS="five.state.v1",LC="five.code",F=["answers","right","learned","seconds","points"];
   const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
   const lput=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-  let st={phrases:{},days:{}},ready=false,busy=false,again=false,timer=null;
+  let st={phrases:{},days:{}},ready=false,busy=false,again=false,timer=null,seeded=false;
   const subs={phrases:[],days:[]};
   try{const s=JSON.parse(lget(LS)||"null");if(s&&s.phrases&&s.days)st=s}catch(e){}
   const snap=c=>({docs:Object.keys(st[c]).filter(id=>!st[c][id].del).map(id=>({id,data:()=>st[c][id]})),metadata:{fromCache:false}});
@@ -345,10 +345,11 @@ function makeStore(){
     try{
       const remote=await api("GET"),before=JSON.stringify(st);
       st=merge(st,remote);
-      if(!Object.keys(st.phrases).length){
-        const seed=await (await fetch("seed.json")).json();
-        for(const id in seed.phrases)st.phrases[id]=Object.assign({},seed.phrases[id],{upd:1});
-        for(const k in seed.days)st.days[k]=Object.assign({},seed.days[k],{upd:1});
+      if(!seeded){
+        const fresh=!Object.keys(st.phrases).length,seed=await (await fetch("seed.json",{cache:"no-cache"})).json();
+        for(const id in seed.phrases)if(!st.phrases[id])st.phrases[id]=Object.assign({},seed.phrases[id],fresh?{}:{streak:0,seen:0,right:0,last:0,wonOn:"",status:"quiz"},{upd:1});
+        if(fresh)for(const k in seed.days)st.days[k]=Object.assign({},seed.days[k],{upd:1});
+        seeded=true;
       }
       const now=JSON.stringify(st);lput(LS,now);
       if(now!==before||!ready)fire();
