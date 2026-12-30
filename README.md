@@ -5,6 +5,7 @@ Un quiz de deux minutes par jour pour apprendre ses expressions en anglais : la 
 ## Contenu
 
 - `public/` : l'application (une seule page, sans étape de build), le logo, les icônes et `seed.json` (les 140 phrases de départ).
+- `public/sw.js` : le mode hors ligne. Il garde les fichiers de l'application sur l'appareil pour qu'elle s'ouvre sans réseau.
 - `src/worker.js` : le petit Worker Cloudflare qui sert l'application et enregistre la progression, pour la retrouver sur tous les appareils.
 - `wrangler.jsonc` : la configuration du déploiement (dossier `public`, stockage KV `FIVE_KV`).
 
