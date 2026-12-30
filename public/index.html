@@ -421,9 +421,9 @@ function makeStore(){
 function norm(s){
   return String(s).toLowerCase().replace(/[’‘`´]/g,"'")
     .replace(/\b(do|does|did|is|are|was|were|could|would|should|have|has|had)nt\b/g,"$1 not").replace(/\bcant\b/g,"cannot").replace(/\bim\b/g,"i am").replace(/\bive\b/g,"i have")
-    .replace(/\b(that|what|where)s\b/g,"$1 is").replace(/\bits\b/g,"it is").replace(/\blets\b/g,"let's").replace(/\bid\b/g,"i'd").replace(/^ill\b/,"i will").replace(/\b(you|they|we)re\b/g,m=>m==="were"?m:m.slice(0,-2)+" are")
+    .replace(/\b(that|what|where)s\b/g,"$1 is").replace(/\bits\b/g,"it is").replace(/\blets\b/g,"let's").replace(/\bid\b/g,"i would").replace(/^ill\b/,"i will").replace(/\b(you|they|we)re\b/g,m=>m==="were"?m:m.slice(0,-2)+" are")
     .replace(/\bcan't\b/g,"cannot").replace(/\bcan not\b/g,"cannot").replace(/\bwon't\b/g,"will not").replace(/n't\b/g," not")
-    .replace(/\bi'm\b/g,"i am").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'ll\b/g," will")
+    .replace(/\bi'm\b/g,"i am").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'ll\b/g," will").replace(/'d\b/g," would")
     .replace(/\b(it|that|what|he|she|there|here|where|how|who)'s\b/g,"$1 is")
     .replace(/[^\p{L}\p{N}' ]+/gu," ").replace(/\s+/g," ").trim();
 }
@@ -438,7 +438,11 @@ function lev(a,b){
 function minus(x,y){const rest=y.slice(),out=[];x.forEach(w=>{const i=rest.indexOf(w);if(i>=0)rest.splice(i,1);else out.push(w)});return out}
 function judge(en,typed,nf){
   nf=nf||norm;const t=nf(typed),list=alts(en).map(nf),tw=t.split(" "),q=ws=>ws.map(w=>"“"+w+"”").join(", ");
-  if(list.includes(t))return {ok:true,note:""};
+  if(list.includes(t)){
+    const short=alts(en).find(a=>nf(a)===t&&/[a-z]['’](d|ll|m|re|ve|s|t)\b/i.test(a));
+    const words=s=>s.trim().split(/\s+/).length;
+    return {ok:true,note:short&&!/['’]/.test(typed)&&words(typed)>words(short)?"Correct. In everyday speech, people shorten it: “"+short+"”.":""};
+  }
   const hard=ws=>ws.filter(w=>!SOFT.has(w)).join(" ");
   for(const a of list){const aw=a.split(" ");
     if(hard(aw)&&hard(aw)===hard(tw)){const more=minus(tw,aw),less=minus(aw,tw);
@@ -529,7 +533,7 @@ function renderPlay(){
     const p=current(),r=play.last;
     el.innerHTML='<div class="meta">'+themeChip(p.theme)+''+dotsHtml()+'</div>'+
       '<p class="fr">'+esc(p.fr)+'</p>'+
-      '<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>'+(r.note?"Accepted.":"Right!")+'</span></p>'+(r.note?'<p class="fixnote">'+esc(r.note)+'</p>':"")
+      '<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>'+(!r.note||/^Correct/.test(r.note)?"Right!":"Accepted.")+'</span></p>'+(r.note?'<p class="fixnote">'+esc(r.note)+'</p>':"")
            :'<p class="verdict ko">'+IC.cross+'<span>Not yet. The count starts again, and this one comes back before you finish.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
       '<p class="right">'+esc(p.en)+'</p></div>'+
       '<div class="row"><span class="pop">'+tally(Math.min(p.streak,5))+'</span><span class="note">'+(p.status==="won"?"Five in a row. Validated!":p.streak+" of 5 in a row")+'</span><span class="spacer"></span>'+
@@ -606,7 +610,7 @@ function pracRender(){
     if(tab()==="practice")$("#pracAnswer").focus();
   }else{
     const r=prac.last;
-    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>'+(r.note?"Accepted.":"Right!")+'</span></p>'+(r.note?'<p class="fixnote">'+esc(r.note)+'</p>':""):'<p class="verdict ko">'+IC.cross+'<span>Not quite. It will come back in a few questions.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
+    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>'+(!r.note||/^Correct/.test(r.note)?"Right!":"Accepted.")+'</span></p>'+(r.note?'<p class="fixnote">'+esc(r.note)+'</p>':""):'<p class="verdict ko">'+IC.cross+'<span>Not quite. It will come back in a few questions.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
       '<p class="right">'+esc(q.ans)+'</p></div><div class="row"><span class="spacer"></span><button class="btn primary" id="pracNextBtn" type="button">Next</button></div>';
     $("#pracNextBtn").focus();
   }
