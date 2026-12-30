@@ -503,7 +503,7 @@ $("#playTheme").addEventListener("change",()=>{try{localStorage.setItem("fiveThe
 /* ---------- practice: free training, nothing is saved ---------- */
 const VERBS="aller|go|went;venir|come|came;prendre|take|took;donner|give|gave;trouver|find|found;penser|think|thought;savoir|know|knew;vouloir|want|;dire|say / tell|said;faire|do / make|did;voir|see|saw;acheter|buy|bought;vendre|sell|sold;apporter|bring|brought;oublier|forget|forgot;se souvenir|remember|;comprendre|understand|understood;apprendre|learn|;enseigner|teach|taught;écrire|write|wrote;lire|read|read;parler|speak / talk|spoke;écouter|listen|;attendre|wait|;essayer|try|;payer|pay|paid;manger|eat|ate;boire|drink|drank;dormir|sleep|slept;conduire|drive|drove;envoyer|send|sent;recevoir|receive / get|;choisir|choose|chose;perdre|lose|lost;gagner|win / earn|won;ouvrir|open|;fermer|close / shut|;commencer|start / begin|;finir|finish / end|;aider|help|;garder|keep|kept;partir|leave|left;rencontrer|meet|met;construire|build|built;casser|break|broke;courir|run|ran;nager|swim|swam;tomber|fall|fell;ressentir|feel|felt;dépenser|spend|spent;emprunter|borrow|;prêter|lend|lent".split(";").map(s=>s.split("|"));
 const PICS="🍎|apple;🍞|bread;🧀|cheese;🥚|egg;🍓|strawberry;🍇|grapes / grape;🍋|lemon;🥕|carrot;🍅|tomato;🧅|onion;🍄|mushroom;🥛|milk / glass of milk;☕|coffee / cup of coffee;🔑|key;🚪|door;🪑|chair;🛏️|bed;📱|phone / smartphone / mobile phone / cell phone;💻|laptop / computer;⌚|watch;👓|glasses;☂️|umbrella;🎒|backpack / bag / schoolbag / rucksack;👟|shoe / sneaker / trainer;🧦|socks / sock;👕|t-shirt / tshirt / shirt;🧤|gloves / glove;🚗|car;🚲|bike / bicycle;🚌|bus;🚆|train;✈️|plane / airplane / aeroplane;🚢|ship / boat;🏠|house / home;🌳|tree;☀️|sun;🌙|moon;⭐|star;🔥|fire;🐶|dog;🐱|cat;🐴|horse;🐦|bird;🐟|fish;🐝|bee;🦋|butterfly;🐄|cow;🐑|sheep;✂️|scissors;📚|books / book;✏️|pencil;🔨|hammer;🕯️|candle;🎁|gift / present;💡|light bulb / lightbulb / bulb;🧳|suitcase / luggage;🗺️|map;⛰️|mountain;🏖️|beach;🌉|bridge;🍪|cookie / biscuit;🧈|butter;🧂|salt;🍯|honey;🥄|spoon;🔪|knife;🍽️|plate".split(";").map(s=>s.split("|"));
-let prac={q:null,mode:"ask",right:0,total:0,hinted:false,last:null,lastKey:""};
+let prac={retry:[],n:0,q:null,mode:"ask",right:0,total:0,hinted:false,last:null,lastKey:""};
 const any=a=>a[Math.floor(Math.random()*a.length)];
 function pracMake(){
   let kind="all";const list=[...phrases.values()].filter(p=>p.status!=="aside");
@@ -515,8 +515,13 @@ function pracMake(){
     return {kind,key:"v"+v[0],chip:'<span class="chip">Verb</span>',say:"Say this verb in English",prompt:v[0],ans:v[1]}}
   const c=any(PICS);return {kind:"pic",key:"i"+c[1],chip:'<span class="chip t-food">Picture</span>',say:"What is it in English?",pic:c[0],ans:c[1]};
 }
+function pracMiss(){if(!prac.retry.some(r=>r.q.key===prac.q.key))prac.retry.push({q:prac.q,at:prac.n+3})}
 function pracNext(){
-  let q=pracMake();for(let i=0;i<5&&q.key&&q.key===prac.lastKey;i++)q=pracMake();
+  prac.n++;
+  prac.retry=prac.retry.filter(r=>r.q.kind!=="phrase"||(phrases.has(r.q.id)&&phrases.get(r.q.id).status!=="aside"));
+  const due=prac.retry.findIndex(r=>r.at<=prac.n);let q;
+  if(due>=0)q=prac.retry.splice(due,1)[0].q;
+  else{q=pracMake();for(let i=0;i<8&&q.key&&(q.key===prac.lastKey||prac.retry.some(r=>r.q.key===q.key));i++)q=pracMake()}
   prac.q=q;prac.lastKey=q.key||"";prac.mode="ask";prac.hinted=false;pracRender();
 }
 function pracOk(q,typed){
@@ -537,20 +542,20 @@ function pracRender(){
     if(tab()==="practice")$("#pracAnswer").focus();
   }else{
     const r=prac.last;
-    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>Right!</span></p>':'<p class="verdict ko">'+IC.cross+'<span>Not quite.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
+    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>Right!</span></p>':'<p class="verdict ko">'+IC.cross+'<span>Not quite. It will come back in a few questions.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
       '<p class="right">'+esc(q.ans)+'</p></div><div class="row"><span class="spacer"></span><button class="btn primary" id="pracNextBtn" type="button">Next</button></div>';
     $("#pracNextBtn").focus();
   }
 }
 $("#pracSheet").addEventListener("submit",e=>{
   e.preventDefault();const typed=$("#pracAnswer").value;if(!typed.trim()){$("#pracAnswer").focus();return}
-  const ok=pracOk(prac.q,typed);prac.total++;if(ok)prac.right++;prac.last={ok,typed};prac.mode="feedback";pracRender();
+  const ok=pracOk(prac.q,typed);prac.total++;if(ok)prac.right++;else pracMiss();prac.last={ok,typed};prac.mode="feedback";pracRender();
 });
 $("#pracSheet").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="pracNextBtn"||b.id==="pracSkip")pracNext();
   else if(b.id==="pracDrop")pracDrop();
-  else if(b.id==="pracIdk"){prac.total++;prac.last={ok:false,typed:""};prac.mode="feedback";pracRender()}
+  else if(b.id==="pracIdk"){prac.total++;pracMiss();prac.last={ok:false,typed:""};prac.mode="feedback";pracRender()}
   else if(b.id==="pracHint"){prac.hinted=true;const v=$("#pracAnswer").value;pracRender();$("#pracAnswer").value=v}
 });
 
