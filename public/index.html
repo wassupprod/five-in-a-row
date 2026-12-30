@@ -45,7 +45,8 @@ svg.ic{width:20px;height:20px;flex:none;vertical-align:-4px}
 .brand h1{font-size:24px;font-weight:900;letter-spacing:-.01em}
 .mascot{color:var(--accent);flex:none}
 .score{display:flex;gap:8px;font-variant-numeric:tabular-nums}
-.score{align-items:center}
+.score{align-items:center;flex-wrap:wrap}
+.score div{white-space:nowrap}
 .score .flags{display:inline-flex;gap:6px;margin-left:4px}
 .flag{width:27px;height:18px;border-radius:4px;display:block;box-shadow:0 0 0 1px var(--rule)}
 .brand h1{background:linear-gradient(90deg,#c8102e,#1f3a93) left bottom/100% 3px no-repeat;padding-bottom:3px}
@@ -104,6 +105,18 @@ section{display:flex;flex-direction:column;gap:18px}
 .fiche[open]{border-color:var(--accent)}
 .ficheBody{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;line-height:1.6}
 #noteBody{min-height:180px}
+.inrow{display:flex;gap:8px;align-items:stretch}
+.inrow input{flex:1;min-width:0}
+.mic{padding:0 14px;display:flex;align-items:center}
+.mic.live{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.sayBtn{align-self:flex-start;display:inline-flex;gap:6px;align-items:center}
+.listenBig{display:flex;gap:8px;align-items:center;justify-content:center;padding:18px;font-size:16px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-transform:none;letter-spacing:0;font-size:16px;text-align:left;white-space:normal}
+.flagBtn{background:none;border:0;padding:3px;border-radius:7px;opacity:.4;line-height:0}
+.flagBtn[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2px var(--accent)}
+#soundBtn{padding:4px 8px;display:inline-flex}
+#soundBtn[hidden]{display:none}
 .linkish{background:none;border:0;padding:0;color:var(--soft);font-size:13px;text-decoration:underline;text-align:left}
 #sheet,#pracSheet,.item{touch-action:pan-y}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px);font-size:14px}
@@ -208,9 +221,10 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
       <h1>2 Minutes of English</h1>
     </div>
     <div class="score" aria-live="polite">
-      <div class="sun"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3-1-6 2-10z"/></svg><b id="sStreak">0</b><span>day streak</span></div>
+      <div class="sun"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3-1-6 2-10z"/></svg><b id="sStreak">0</b><span>days</span></div>
       <div class="good"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v5M8 20h8"/></svg><b id="sLearned">0</b><span>learned</span></div>
-      <span class="flags"><svg class="flag" viewBox="0 0 60 40" role="img" aria-label="United Kingdom"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg><svg class="flag" viewBox="0 0 60 40" role="img" aria-label="United States"><rect width="60" height="40" fill="#fff"/><path d="M0 3h60M0 14.500h60M0 26h60M0 37h60" stroke="#b22234" stroke-width="6"/><path d="M0 8.700h60M0 20.200h60M0 31.500h60" stroke="#b22234" stroke-width="0"/><rect width="27" height="21" fill="#3c3b6e"/><g fill="#fff"><circle cx="5" cy="4.500" r="1.500"/><circle cx="13.500" cy="4.500" r="1.500"/><circle cx="22" cy="4.500" r="1.500"/><circle cx="9" cy="10.500" r="1.500"/><circle cx="18" cy="10.500" r="1.500"/><circle cx="5" cy="16.500" r="1.500"/><circle cx="13.500" cy="16.500" r="1.500"/><circle cx="22" cy="16.500" r="1.500"/></g></svg></span>
+      <span class="flags"><button class="flagBtn" type="button" data-accent="en-GB" aria-pressed="true" aria-label="British voice"><svg class="flag" viewBox="0 0 60 40" role="img" aria-label="United Kingdom"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg></button><button class="flagBtn" type="button" data-accent="en-US" aria-pressed="false" aria-label="American voice"><svg class="flag" viewBox="0 0 60 40" role="img" aria-label="United States"><rect width="60" height="40" fill="#fff"/><path d="M0 3h60M0 14.500h60M0 26h60M0 37h60" stroke="#b22234" stroke-width="6"/><path d="M0 8.700h60M0 20.200h60M0 31.500h60" stroke="#b22234" stroke-width="0"/><rect width="27" height="21" fill="#3c3b6e"/><g fill="#fff"><circle cx="5" cy="4.500" r="1.500"/><circle cx="13.500" cy="4.500" r="1.500"/><circle cx="22" cy="4.500" r="1.500"/><circle cx="9" cy="10.500" r="1.500"/><circle cx="18" cy="10.500" r="1.500"/><circle cx="5" cy="16.500" r="1.500"/><circle cx="13.500" cy="16.500" r="1.500"/><circle cx="22" cy="16.500" r="1.500"/></g></svg></button></span>
+      <button class="btn small" id="soundBtn" type="button" aria-label="Sound on"></button>
     </div>
   </header>
   <nav aria-label="Sections">
@@ -269,7 +283,7 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
 
   <section id="stats" hidden>
     <div class="tiles" id="tiles"></div>
-    <div class="panel"><h2>Rewards</h2><p class="note">For coming back every day, for the time you put in, and for the phrases you validate.</p><div class="medals" id="medals"></div></div>
+    <div class="panel"><h2>Rewards</h2><p class="note">For coming back every day, for the time you put in, and for the phrases you validate. One missed day a month is forgiven: your streak carries on.</p><div class="medals" id="medals"></div></div>
     <div class="panel">
       <div class="yearbar">
         <button class="btn small" id="yPrev" type="button" aria-label="Previous year">‹</button>
@@ -281,6 +295,7 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
       <h3 style="font-size:14px">Phrases validated per month</h3>
       <div class="months" id="months"></div>
     </div>
+    <div class="panel"><h2>My mistakes</h2><div id="missList"></div><div class="row"><button class="btn small" id="missGo" type="button">Practise my mistakes</button></div></div>
     <div class="panel"><h2>By theme</h2><div id="byTheme" style="display:flex;flex-direction:column;gap:8px"></div></div>
     <div class="panel"><h2>Last 7 days</h2><div class="scroll"><table id="week"></table></div></div>
     <div class="panel"><h2>Validated this year</h2><div class="row"><button class="btn small copyWon" type="button">Copy my validated phrases</button><span class="note copyMsg" aria-live="polite"></span></div>
@@ -316,7 +331,12 @@ let boot={}, slow=false;
 /* ---------- data ---------- */
 function cleanPhrase(id,d){d=d||{};return{id,fr:String(d.fr||""),en:String(d.en||""),theme:String(d.theme||"Other"),
   streak:num(d.streak),status:["quiz","won","aside"].includes(d.status)?d.status:"quiz",seen:num(d.seen),right:num(d.right),
-  last:num(d.last),added:num(d.added),wonOn:typeof d.wonOn==="string"?d.wonOn:""}}
+  last:num(d.last),added:num(d.added),wonOn:typeof d.wonOn==="string"?d.wonOn:"",
+  due:typeof d.due==="string"?d.due:"",gap:num(d.gap),miss:num(d.miss)}}
+/* Spaced repetition: after the nth right answer in a row, the phrase waits STEPS[n] days. The fifth validates it. */
+const STEPS=[0,1,3,7,14];
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dayKey(d)};
+const isDue=p=>!p.due||p.due<=dayKey();
 function cleanDay(d){d=d||{};return{answers:num(d.answers),right:num(d.right),points:num(d.points),learned:num(d.learned),seconds:num(d.seconds)}}
 function save(path,data){
   if(!db)return;
@@ -474,6 +494,40 @@ function themeKey(t){t=String(t).toLowerCase();return /work|travail|job|boulot/.
 const themeIcon=t=>IC[themeKey(t)];
 const themeChip=t=>'<span class="chip t-'+themeKey(t)+'">'+themeIcon(t)+esc(t)+'</span>';
 
+/* ---------- voice: hear the English, pick an accent, speak an answer ---------- */
+IC.sound='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>';
+IC.mute='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg>';
+IC.mic='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg>';
+const canSpeak="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let sound=true,accent="en-GB",micOff=false;
+try{sound=localStorage.getItem("fiveSound")!=="off";accent=localStorage.getItem("fiveAccent")==="en-US"?"en-US":"en-GB"}catch(e){}
+function speak(text){
+  if(!canSpeak||!text)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(alts(text)[0]);u.lang=accent;u.rate=.95;
+    const v=speechSynthesis.getVoices().find(x=>x.lang.replace("_","-")===accent);if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+const sayBtn=text=>canSpeak?'<button class="btn small sayBtn" type="button" data-say="'+esc(text)+'">'+IC.sound+'Listen</button>':"";
+const micHtml=()=>SR&&!micOff?'<button class="btn mic" type="button" aria-label="Speak your answer">'+IC.mic+'</button>':"";
+function renderVoice(){
+  document.querySelectorAll(".flagBtn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.accent===accent)));
+  const s=$("#soundBtn");s.hidden=!canSpeak;s.innerHTML=sound?IC.sound:IC.mute;s.setAttribute("aria-label",sound?"Sound on. Tap to turn it off.":"Sound off. Tap to turn it on.");
+}
+document.addEventListener("click",e=>{
+  const f=e.target.closest(".flagBtn"),s=e.target.closest("[data-say]"),m=e.target.closest(".mic");
+  if(f){accent=f.dataset.accent;try{localStorage.setItem("fiveAccent",accent)}catch(x){}renderVoice();speak(accent==="en-US"?"American voice":"British voice")}
+  else if(e.target.closest("#soundBtn")){sound=!sound;try{localStorage.setItem("fiveSound",sound?"on":"off")}catch(x){}renderVoice();if(sound)speak("Sound on");else if(canSpeak)speechSynthesis.cancel()}
+  else if(s)speak(s.dataset.say);
+  else if(m){
+    const input=m.parentElement.querySelector("input");
+    try{const r=new SR();r.lang=accent;r.interimResults=false;r.maxAlternatives=1;m.classList.add("live");
+      r.onresult=x=>{input.value=x.results[0][0].transcript;input.focus()};
+      r.onerror=x=>{if(x.error==="not-allowed"||x.error==="service-not-allowed"){micOff=true;document.querySelectorAll(".mic").forEach(b=>b.remove());toast("Voice input isn't available here. Type your answer instead.")}else toast("I didn't catch that. Try again, or type it.")};
+      r.onend=()=>m.classList.remove("live");r.start();
+    }catch(x){m.classList.remove("live");toast("Voice input isn't available here. Type your answer instead.")}
+  }
+});
+
 /* ---------- play ---------- */
 function themes(){return [...new Set([...phrases.values()].map(p=>p.theme))].sort((a,b)=>a.localeCompare(b))}
 let lastIds=[];
@@ -482,13 +536,16 @@ function desk(){
   return [...phrases.values()].filter(p=>p.status==="quiz"&&(!th||p.theme===th));
 }
 function draw(){
-  const live=shuffle(desk()),other=live.filter(p=>!lastIds.includes(p.id));
-  return other.concat(live.filter(p=>lastIds.includes(p.id))).slice(0,DESK);
+  const th=$("#playTheme").value,live=desk(),late=l=>l.filter(p=>!lastIds.includes(p.id)).concat(l.filter(p=>lastIds.includes(p.id)));
+  const due=shuffle(live.filter(p=>p.seen>0&&isDue(p))),fresh=shuffle(live.filter(p=>p.seen===0));
+  const early=live.filter(p=>p.seen>0&&!isDue(p)).sort((a,b)=>a.due.localeCompare(b.due));
+  const recall=shuffle([...phrases.values()].filter(p=>p.status==="aside"&&p.wonOn&&p.due&&p.due<=dayKey()&&(!th||p.theme===th))).slice(0,1);
+  return recall.concat(late(due),late(fresh),early).slice(0,DESK);
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function startSession(){
   const ids=shuffle(draw().map(p=>p.id));if(!ids.length)return;lastIds=ids.slice();
-  play={mode:"ask",total:ids.length,before:new Set(rewards().filter(m=>m.got).map(m=>m.id)),ids,i:0,results:[],points:0,won:[],t0:Date.now(),q0:Date.now(),hinted:false};
+  play={mode:"ask",missed:new Set(),total:ids.length,before:new Set(rewards().filter(m=>m.got).map(m=>m.id)),ids,i:0,results:[],points:0,won:[],t0:Date.now(),q0:Date.now(),hinted:false};
   renderPlay();
 }
 function current(){return phrases.get(play.ids[play.i])}
@@ -496,13 +553,18 @@ function check(giveUp){
   const p=current(),inp=$("#answer");if(!p||!inp)return;
   const typed=giveUp===true?"":inp.value;if(giveUp!==true&&!typed.trim()){inp.focus();return}
   const verdict=giveUp===true?{ok:false,note:""}:judge(p.en,typed),ok=verdict.ok,d=today();let pts=0;
+  const recall=p.status==="aside";let after="";
   p.seen++;p.last=Date.now();
-  if(ok){p.right++;p.streak++;pts=play.hinted?PT_HINT:PT_RIGHT;
-    if(p.streak>=NEED){p.status="won";p.wonOn=dayKey();pts+=PT_WON;d.learned++;play.won.push(p.id)}}
-  else{p.streak=0;play.ids.push(p.id)}
+  if(recall){
+    if(ok){p.right++;p.gap=Math.min(240,(p.gap||30)*2);p.due=addDays(p.gap);after="Still in your memory. Next check in "+p.gap+" days."}
+    else{p.status="quiz";p.streak=0;p.due="";p.miss++;play.missed.add(p.id);play.ids.push(p.id);after="It goes back in the quiz."}
+  }else if(ok){p.right++;p.streak++;if(p.miss>0&&!play.missed.has(p.id))p.miss--;pts=play.hinted?PT_HINT:PT_RIGHT;
+    if(p.streak>=NEED){p.status="won";p.wonOn=dayKey();p.gap=30;p.due=addDays(30);pts+=PT_WON;d.learned++;play.won.push(p.id);after="Five in a row. Validated!"}
+    else{const w=STEPS[p.streak];p.due=addDays(w);after=p.streak+" of 5. It comes back in "+w+" day"+(w===1?"":"s")+"."}}
+  else{p.streak=0;p.due="";p.miss++;play.missed.add(p.id);play.ids.push(p.id);after="0 of 5"}
   d.answers++;if(ok)d.right++;d.points+=pts;d.seconds+=Math.min(60,Math.round((Date.now()-play.q0)/1000));
   play.points+=pts;play.results.push(ok);
-  play.mode="feedback";play.last={ok,typed,pts,note:verdict.note};
+  play.mode="feedback";play.last={ok,typed,pts,note:verdict.note,after};if(sound)speak(p.en);
   savePhrase(p);saveToday();renderChrome();renderPlay();
 }
 function next(){
@@ -512,7 +574,8 @@ function next(){
 }
 function decide(id,status){
   const p=phrases.get(id);if(!p)return;
-  p.status=status;if(status==="quiz")p.streak=0;
+  p.status=status;if(status==="quiz"){p.streak=0;p.due=""}
+  if(status==="aside"&&p.wonOn&&!p.due){p.gap=30;p.due=addDays(30)}
   savePhrase(p);renderAll(true);
 }
 function dotsHtml(){
@@ -528,10 +591,10 @@ function renderPlay(){
   if(!gotPhrases||!gotDays){el.innerHTML='<p class="note">Opening your notebook…</p>';return}
   if(play.mode==="ask"){
     const p=current();if(!p){play={mode:"idle"};return renderPlay()}
-    el.innerHTML='<div class="meta">'+themeChip(p.theme)+''+dotsHtml()+'</div>'+
+    el.innerHTML='<div class="meta">'+themeChip(p.theme)+(p.status==="aside"?'<span class="chip t-ok">Recall</span>':"")+dotsHtml()+'</div>'+
       '<p class="say">Say it in English</p><p class="fr">'+esc(p.fr)+'</p>'+
       '<form id="askForm" class="row" style="flex-direction:column;align-items:stretch;gap:14px" autocomplete="off">'+
-      '<input id="answer" type="text" aria-label="Your answer in English" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(play.hinted?esc(hintOf(p.en)):"Type it here")+'">'+
+      '<div class="inrow"><input id="answer" type="text" aria-label="Your answer in English" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(play.hinted?esc(hintOf(p.en)):"Type it here")+'">'+micHtml()+'</div>'+
       '<div class="row">'+tally(p.streak)+'<span class="note">'+p.streak+' of 5 in a row</span><span class="spacer"></span>'+
       '<button class="btn" type="button" id="hintBtn"'+(play.hinted?" disabled":"")+'>Hint</button><button class="btn primary" type="submit">Check</button></div><button class="btn small idk" type="button" id="idkBtn">I don&#39;t know</button></form>'+
       '<button class="linkish" id="dropBtn" type="button">Too easy? Swipe left, or tap here, to take it out of the quiz.</button>';
@@ -542,8 +605,8 @@ function renderPlay(){
       '<p class="fr">'+esc(p.fr)+'</p>'+
       '<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>'+(!r.note||/^Correct/.test(r.note)?"Right!":"Accepted.")+'</span></p>'+(r.note?'<p class="fixnote">'+esc(r.note)+'</p>':"")
            :'<p class="verdict ko">'+IC.cross+'<span>Not yet. The count starts again, and this one comes back before you finish.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
-      '<p class="right">'+esc(p.en)+'</p></div>'+
-      '<div class="row"><span class="pop">'+tally(Math.min(p.streak,5))+'</span><span class="note">'+(p.status==="won"?"Five in a row. Validated!":p.streak+" of 5 in a row")+'</span><span class="spacer"></span>'+
+      '<p class="right">'+esc(p.en)+'</p>'+sayBtn(p.en)+'</div>'+
+      '<div class="row"><span class="pop">'+tally(Math.min(p.streak,5))+'</span><span class="note">'+esc(r.after||"")+'</span><span class="spacer"></span>'+
       '<button class="btn primary" id="nextBtn" type="button">'+(play.i+1>=play.ids.length?"Finish":"Next")+'</button></div>';
     $("#nextBtn").focus();
   }else if(play.mode==="done"){
@@ -561,7 +624,7 @@ function renderPlay(){
       (d.length?(near.length?'<p class="say">Closest to five</p>':"")+'<ul class="desk">'+near.map(p=>'<li><span class="lf">'+themeIcon(p.theme)+'<span>'+esc(p.fr)+'</span></span>'+tally(p.streak,24)+'</li>').join("")+'</ul>'
                :'<p class="note" style="background:var(--sheet)">Nothing left to practise in this theme. Add phrases or put some back in the quiz.</p>')+
       (waiting.length?waiting.map(decideHtml).join(""):"")+
-      '<p class="note">A round ends when every phrase is right.</p>';
+      '<p class="note">'+d.filter(p=>p.seen>0&&isDue(p)).length+' to review today. '+d.filter(p=>p.seen===0).length+' new phrases waiting.</p>';
   }
 }
 $("#sheet").addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="askForm")check()});
@@ -579,58 +642,92 @@ $("#playTheme").addEventListener("change",()=>{try{localStorage.setItem("fiveThe
 /* ---------- practice: free training, nothing is saved ---------- */
 const VERBS="aller|go|went;venir|come|came;prendre|take|took;donner|give|gave;trouver|find|found;penser|think|thought;savoir|know|knew;vouloir|want|;dire|say / tell|said;faire|do / make|did;voir|see|saw;acheter|buy|bought;vendre|sell|sold;apporter|bring|brought;oublier|forget|forgot;se souvenir|remember|;comprendre|understand|understood;apprendre|learn|;enseigner|teach|taught;écrire|write|wrote;lire|read|read;parler|speak / talk|spoke;écouter|listen|;attendre|wait|;essayer|try|;payer|pay|paid;manger|eat|ate;boire|drink|drank;dormir|sleep|slept;conduire|drive|drove;envoyer|send|sent;recevoir|receive / get|;choisir|choose|chose;perdre|lose|lost;gagner|win / earn|won;ouvrir|open|;fermer|close / shut|;commencer|start / begin|;finir|finish / end|;aider|help|;garder|keep|kept;partir|leave|left;rencontrer|meet|met;construire|build|built;casser|break|broke;courir|run|ran;nager|swim|swam;tomber|fall|fell;ressentir|feel|felt;dépenser|spend|spent;emprunter|borrow|;prêter|lend|lent".split(";").map(s=>s.split("|"));
 const PICS="🍎|apple;🍞|bread;🧀|cheese;🥚|egg;🍓|strawberry;🍇|grapes / grape;🍋|lemon;🥕|carrot;🍅|tomato;🧅|onion;🍄|mushroom;🥛|milk / glass of milk;☕|coffee / cup of coffee;🔑|key;🚪|door;🪑|chair;🛏️|bed;📱|phone / smartphone / mobile phone / cell phone;💻|laptop / computer;⌚|watch;👓|glasses;☂️|umbrella;🎒|backpack / bag / schoolbag / rucksack;👟|shoe / sneaker / trainer;🧦|socks / sock;👕|t-shirt / tshirt / shirt;🧤|gloves / glove;🚗|car;🚲|bike / bicycle;🚌|bus;🚆|train;✈️|plane / airplane / aeroplane;🚢|ship / boat;🏠|house / home;🌳|tree;☀️|sun;🌙|moon;⭐|star;🔥|fire;🐶|dog;🐱|cat;🐴|horse;🐦|bird;🐟|fish;🐝|bee;🦋|butterfly;🐄|cow;🐑|sheep;✂️|scissors;📚|books / book;✏️|pencil;🔨|hammer;🕯️|candle;🎁|gift / present;💡|light bulb / lightbulb / bulb;🧳|suitcase / luggage;🗺️|map;⛰️|mountain;🏖️|beach;🌉|bridge;🍪|cookie / biscuit;🧈|butter;🧂|salt;🍯|honey;🥄|spoon;🔪|knife;🍽️|plate".split(";").map(s=>s.split("|"));
-let prac={retry:[],n:0,q:null,mode:"ask",right:0,total:0,hinted:false,last:null,lastKey:""};
+let prac={retry:[],n:0,q:null,mode:"ask",right:0,total:0,hinted:false,last:null,lastKey:"",only:false};
 const any=a=>a[Math.floor(Math.random()*a.length)];
+/* Sentence patterns: one frame, several endings, so the frame itself sticks. */
+const FRAMES=[
+ ["Je voudrais {}","I'd like to {}",[["réserver une table","book a table / reserve a table"],["payer","pay"],["annuler ma réservation","cancel my booking / cancel my reservation"],["changer de chambre","change rooms / change room"],["louer un vélo","rent a bike / hire a bike"]]],
+ ["Pouvez-vous {} ?","Could you {}? / Can you {}?",[["répéter","repeat that / repeat"],["parler plus lentement","speak more slowly / speak slower"],["me montrer","show me"],["l'écrire","write it down"],["m'envoyer un e-mail","send me an email"]]],
+ ["Où est {} ?","Where is {}?",[["la sortie","the exit / the way out"],["l'ascenseur","the lift / the elevator"],["la pharmacie","the pharmacy / the chemist"],["le distributeur","the ATM / the cash machine"],["mon siège","my seat"]]],
+ ["Je cherche {}","I'm looking for {}",[["mon hôtel","my hotel"],["un supermarché","a supermarket"],["mes clés","my keys"],["un cadeau","a gift / a present"],["cette rue","this street"]]],
+ ["Est-ce que je peux {} ?","Can I {}? / May I {}? / Could I {}?",[["payer par carte","pay by card"],["m'asseoir ici","sit here"],["utiliser votre téléphone","use your phone"],["avoir de l'eau","have some water"],["voir la carte","see the menu"]]],
+ ["Je dois {}","I have to {} / I need to {} / I must {}",[["partir","leave / go"],["travailler demain","work tomorrow"],["finir ce rapport","finish this report"],["appeler mon chef","call my boss"],["y réfléchir","think about it"]]],
+ ["J'ai besoin de {}","I need {}",[["aide","help / some help"],["plus de temps","more time"],["une pause","a break"],["un médecin","a doctor"],["ton avis","your opinion / your advice"]]],
+ ["On pourrait {}","We could {}",[["se voir demain","meet tomorrow"],["en parler","talk about it"],["partager un taxi","share a taxi"],["commencer plus tôt","start earlier"],["manger dehors","eat out / eat outside"]]]];
+function missList(){return [...phrases.values()].filter(p=>p.miss>0&&p.status!=="aside").sort((a,b)=>b.miss-a.miss).slice(0,10)}
 function pracMake(){
-  let kind="all";const list=[...phrases.values()].filter(p=>p.status!=="aside");
-  if(kind==="all"){const r=Math.random();kind=r<.5&&list.length?"phrase":r<.75?"verb":"pic"}
-  if(kind==="phrase"&&!list.length)return {kind:"none"};
-  if(kind==="phrase"){const p=any(list);return {kind,id:p.id,key:"p"+p.id,chip:themeChip(p.theme),say:"Say it in English",prompt:p.fr,ans:p.en}}
-  if(kind==="verb"){const v=any(VERBS);
-    if(v[2]&&Math.random()<.4)return {kind,key:"t"+v[1],chip:'<span class="chip">Verb</span>',say:"Past simple of this verb",prompt:"to "+alts(v[1])[0],ans:v[2]};
-    return {kind,key:"v"+v[0],chip:'<span class="chip">Verb</span>',say:"Say this verb in English",prompt:v[0],ans:v[1]}}
-  const c=any(PICS);return {kind:"pic",key:"i"+c[1],chip:'<span class="chip t-food">Picture</span>',say:"What is it in English?",pic:c[0],ans:c[1]};
+  const list=[...phrases.values()].filter(p=>p.status!=="aside");
+  const ph=p=>({kind:"phrase",id:p.id,key:"p"+p.id,chip:themeChip(p.theme),say:"Say it in English",prompt:p.fr,ans:p.en,speak:p.en});
+  if(prac.only){const m=missList();if(m.length)return Object.assign(ph(any(m)),{chip:'<span class="chip t-personal">My mistakes</span>'});prac.only=false}
+  const r=Math.random();
+  if(r<.35&&list.length)return ph(any(list));
+  if(r<.47&&list.length&&canSpeak){const p=any(list);return {kind:"listen",id:p.id,key:"l"+p.id,chip:'<span class="chip t-work">Listening</span>',say:"Write what you hear",ans:p.en,speak:p.en,also:p.fr}}
+  if(r<.60&&list.length>=3){
+    const fresh=list.filter(p=>p.seen===0),p=any(fresh.length&&Math.random()<.7?fresh:list);
+    const wrong=shuffle(list.filter(x=>x.id!==p.id&&x.fr!==p.fr)).slice(0,2).map(x=>x.fr);
+    return {kind:"reverse",key:"r"+p.id,chip:'<span class="chip">Meaning</span>',say:"What does it mean?",prompt:alts(p.en)[0],options:shuffle(wrong.concat(p.fr)),ans:p.fr,speak:p.en};
+  }
+  if(r<.75){
+    const f=any(FRAMES),it=any(f[2]),en=alts(f[1]).flatMap(a=>alts(it[1]).map(b=>a.replace("{}",b))).join(" / ");
+    return {kind:"pattern",key:"f"+f[0]+it[0],chip:'<span class="chip t-ok">Pattern</span>',say:"Say it in English",prompt:f[0].replace("{}",it[0]),ans:en,speak:en};
+  }
+  if(r<.88){const v=any(VERBS);
+    if(v[2]&&Math.random()<.4)return {kind:"verb",key:"t"+v[1],chip:'<span class="chip">Verb</span>',say:"Past simple of this verb",prompt:"to "+alts(v[1])[0],ans:v[2],speak:v[2]};
+    return {kind:"verb",key:"v"+v[0],chip:'<span class="chip">Verb</span>',say:"Say this verb in English",prompt:v[0],ans:v[1],speak:"to "+alts(v[1])[0]}}
+  const c=any(PICS);return {kind:"pic",key:"i"+c[1],chip:'<span class="chip t-food">Picture</span>',say:"What is it in English?",pic:c[0],ans:c[1],speak:c[1]};
 }
 function pracMiss(){if(!prac.retry.some(r=>r.q.key===prac.q.key))prac.retry.push({q:prac.q,at:prac.n+3})}
 function pracNext(){
   prac.n++;
-  prac.retry=prac.retry.filter(r=>r.q.kind!=="phrase"||(phrases.has(r.q.id)&&phrases.get(r.q.id).status!=="aside"));
+  prac.retry=prac.retry.filter(r=>!r.q.id||(phrases.has(r.q.id)&&phrases.get(r.q.id).status!=="aside"));
   const due=prac.retry.findIndex(r=>r.at<=prac.n);let q;
   if(due>=0)q=prac.retry.splice(due,1)[0].q;
-  else{q=pracMake();for(let i=0;i<8&&q.key&&(q.key===prac.lastKey||prac.retry.some(r=>r.q.key===q.key));i++)q=pracMake()}
-  prac.q=q;prac.lastKey=q.key||"";prac.mode="ask";prac.hinted=false;pracRender();
+  else{q=pracMake();for(let i=0;i<8&&(q.key===prac.lastKey||prac.retry.some(r=>r.q.key===q.key));i++)q=pracMake()}
+  prac.q=q;prac.lastKey=q.key;prac.mode="ask";prac.hinted=false;pracRender();
+  if(q.kind==="listen"&&sound&&tab()==="practice")speak(q.speak);
 }
 function pracOk(q,typed){
-  if(q.kind==="phrase")return judge(q.ans,typed);
-  return judge(q.ans,typed,s=>norm(s).replace(/^(to|a|an|the|some) /,""));
+  if(q.kind==="verb"||q.kind==="pic")return judge(q.ans,typed,s=>norm(s).replace(/^(to|a|an|the|some) /,""));
+  return judge(q.ans,typed);
+}
+function pracAnswer(ok,typed,note){
+  const q=prac.q;prac.total++;if(ok)prac.right++;else pracMiss();
+  prac.last={ok,typed,note:note||""};prac.mode="feedback";pracRender();if(sound)speak(q.speak);
 }
 function pracRender(){
   const el=$("#pracSheet"),q=prac.q;if(!q)return;
-  if(q.kind==="none"){el.innerHTML='<p class="hello">No phrases yet</p><p class="note">Add phrases in the Phrases tab, or choose verbs or pictures.</p>';return}
   const head='<div class="meta">'+q.chip+'<span class="spacer"></span><span class="count">'+prac.right+' right out of '+prac.total+'</span></div><p class="say">'+q.say+'</p>'+
-    (q.pic?'<p class="pic" role="img" aria-label="Picture to name">'+q.pic+'</p>':'<p class="fr">'+esc(q.prompt)+'</p>');
-  if(prac.mode==="ask"){
+    (q.pic?'<p class="pic" role="img" aria-label="Picture to name">'+q.pic+'</p>'
+      :q.kind==="listen"?'<button class="btn listenBig" type="button" data-say="'+esc(q.speak)+'">'+IC.sound+'Play the phrase</button>'
+      :'<p class="fr">'+esc(q.prompt)+'</p>');
+  const foot=prac.only?'<button class="linkish" id="pracMix" type="button">Back to the mix of everything.</button>':"";
+  if(prac.mode==="ask"&&q.kind==="reverse"){
+    el.innerHTML=head+'<div class="opts">'+q.options.map((o,i)=>'<button class="btn opt" type="button" data-opt="'+i+'">'+esc(o)+'</button>').join("")+
+      '</div><div class="row"><span class="spacer"></span><button class="btn small" type="button" id="pracSkip">Skip</button></div>'+foot;
+  }else if(prac.mode==="ask"){
     el.innerHTML=head+'<form id="pracForm" class="row" style="flex-direction:column;align-items:stretch;gap:14px" autocomplete="off">'+
-      '<input id="pracAnswer" type="text" aria-label="Your answer in English" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(prac.hinted?esc(hintOf(q.ans)):"Type it here")+'">'+
+      '<div class="inrow"><input id="pracAnswer" type="text" aria-label="Your answer in English" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(prac.hinted?esc(hintOf(q.ans)):"Type it here")+'">'+micHtml()+'</div>'+
       '<div class="row"><span class="spacer"></span><button class="btn" type="button" id="pracHint"'+(prac.hinted?" disabled":"")+'>Hint</button><button class="btn" type="button" id="pracSkip">Skip</button><button class="btn primary" type="submit">Check</button></div><button class="btn small idk" type="button" id="pracIdk">I don&#39;t know</button></form>'+
-      (q.kind==="phrase"?'<button class="linkish" id="pracDrop" type="button">Too easy? Swipe left, or tap here, to take it out of the quiz.</button>':"");
+      (q.kind==="phrase"?'<button class="linkish" id="pracDrop" type="button">Too easy? Swipe left, or tap here, to take it out of the quiz.</button>':"")+foot;
     if(tab()==="practice")$("#pracAnswer").focus();
   }else{
     const r=prac.last;
-    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>'+(!r.note||/^Correct/.test(r.note)?"Right!":"Accepted.")+'</span></p>'+(r.note?'<p class="fixnote">'+esc(r.note)+'</p>':""):'<p class="verdict ko">'+IC.cross+'<span>Not quite. It will come back in a few questions.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
-      '<p class="right">'+esc(q.ans)+'</p></div><div class="row"><span class="spacer"></span><button class="btn primary" id="pracNextBtn" type="button">Next</button></div>';
+    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>'+(!r.note||/^Correct/.test(r.note)?"Right!":"Accepted.")+'</span></p>'+(r.note?'<p class="fixnote">'+esc(r.note)+'</p>':""):'<p class="verdict ko">'+IC.cross+'<span>Not quite. It will come back in a few questions.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':""))+
+      '<p class="right">'+esc(q.kind==="reverse"?q.prompt+" = "+q.ans:q.ans)+'</p>'+(q.also?'<p class="fixnote">'+esc(q.also)+'</p>':"")+sayBtn(q.speak)+'</div><div class="row"><span class="spacer"></span><button class="btn primary" id="pracNextBtn" type="button">Next</button></div>'+foot;
     $("#pracNextBtn").focus();
   }
 }
 $("#pracSheet").addEventListener("submit",e=>{
   e.preventDefault();const typed=$("#pracAnswer").value;if(!typed.trim()){$("#pracAnswer").focus();return}
-  const v=pracOk(prac.q,typed),ok=v.ok;prac.total++;if(ok)prac.right++;else pracMiss();prac.last={ok,typed,note:v.note};prac.mode="feedback";pracRender();
+  const v=pracOk(prac.q,typed);pracAnswer(v.ok,typed,v.note);
 });
 $("#pracSheet").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="pracNextBtn"||b.id==="pracSkip")pracNext();
   else if(b.id==="pracDrop")pracDrop();
-  else if(b.id==="pracIdk"){prac.total++;pracMiss();prac.last={ok:false,typed:""};prac.mode="feedback";pracRender()}
+  else if(b.id==="pracMix"){prac.only=false;prac.retry=[];pracNext()}
+  else if(b.id==="pracIdk")pracAnswer(false,"");
+  else if(b.dataset.opt!==undefined){const o=prac.q.options[+b.dataset.opt];pracAnswer(o===prac.q.ans,o===prac.q.ans?"":o)}
   else if(b.id==="pracHint"){prac.hinted=true;const v=$("#pracAnswer").value;pracRender();$("#pracAnswer").value=v}
 });
 
@@ -643,8 +740,8 @@ function toast(text,undo){
 }
 function setAside(id){
   const p=phrases.get(id);if(!p||p.status==="aside")return false;
-  const was=p.status;p.status="aside";savePhrase(p);
-  toast("Taken out of the quiz.",()=>{const q=phrases.get(id);if(q){q.status=was;savePhrase(q);renderAll()}});
+  const was=p.status,wasDue=p.due;p.status="aside";p.due="";savePhrase(p);
+  toast("Taken out of the quiz.",()=>{const q=phrases.get(id);if(q){q.status=was;q.due=wasDue;savePhrase(q);renderAll()}});
   return true;
 }
 function dropCurrent(){
@@ -765,8 +862,17 @@ $("#fTheme").addEventListener("change",renderList);$("#fState").addEventListener
 
 /* ---------- rewards ---------- */
 function bestStreak(){
-  const ks=[...days.keys()].filter(k=>days.get(k).right>0).sort();let best=0,run=0,prev=null;
-  ks.forEach(k=>{const d=new Date(k+"T12:00:00");run=prev&&Math.round((d-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=d});
+  const ks=[...days.keys()].filter(k=>days.get(k).right>0).sort().map(k=>new Date(k+"T12:00:00"));let best=0;
+  for(let i=0;i<ks.length;i++){
+    const used={};let run=1;
+    for(let j=i+1;j<ks.length;j++){
+      const gap=Math.round((ks[j]-ks[j-1])/864e5);
+      if(gap===2){const miss=new Date(ks[j]);miss.setDate(miss.getDate()-1);const m=dayKey(miss).slice(0,7);if(used[m])break;used[m]=true}
+      else if(gap!==1)break;
+      run++;
+    }
+    best=Math.max(best,run);if(best>=ks.length-i)break;
+  }
   return best;
 }
 function rewards(){
@@ -782,12 +888,18 @@ function rewards(){
 const MEDAL='<svg width="26" height="30" viewBox="0 0 26 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="11" r="8"/><path d="M8 18l-2 10 7-4 7 4-2-10"/></svg>';
 const medalHtml=m=>'<div class="medal'+(m.got?" got":"")+'">'+MEDAL+'<div><b>'+m.name+'</b><span>'+(m.got?"Earned":m.have+" / "+m.need+" "+m.unit)+'</span></div></div>';
 /* ---------- stats ---------- */
-function streakDays(){
-  let n=0;const d=new Date();
-  if(!(days.get(dayKey(d))||{}).right)d.setDate(d.getDate()-1);
-  while((days.get(dayKey(d))||{}).right>0){n++;d.setDate(d.getDate()-1)}
-  return n;
+/* One missed day per calendar month is forgiven, as long as the day before it was played. */
+function streakInfo(){
+  const has=d=>(days.get(dayKey(d))||{}).right>0,d=new Date(),used={};let n=0;
+  if(!has(d))d.setDate(d.getDate()-1);
+  for(let guard=0;guard<4000;guard++){
+    if(has(d))n++;
+    else{const m=dayKey(d).slice(0,7),b=new Date(d);b.setDate(b.getDate()-1);if(!used[m]&&has(b))used[m]=true;else break}
+    d.setDate(d.getDate()-1);
+  }
+  return {n,used};
 }
+const streakDays=()=>streakInfo().n;
 const learnedCount=()=>[...phrases.values()].filter(p=>p.wonOn).length;
 function renderChrome(){
   const learned=learnedCount();
@@ -809,9 +921,13 @@ function renderStats(){
   const y=statsYear,list=[...phrases.values()];
   let ans=0,right=0,yLearn=0,yDays=0,pts=0;const perMonth=Array(12).fill(0);
   days.forEach((d,k)=>{ans+=d.answers;right+=d.right;pts+=d.points;if(k.startsWith(y+"-")){yLearn+=d.learned;if(d.answers)yDays++;perMonth[+k.slice(5,7)-1]+=d.learned}});
-  $("#tiles").innerHTML=[[learnedCount(),"phrases learned in total"],[yLearn,"phrases learned in "+y],[streakDays(),"days in a row"],[yDays,"days practised in "+y],[ans?Math.round(right/ans*100)+"%":"–","right answers"]]
+  $("#tiles").innerHTML=[[learnedCount(),"phrases learned in total"],[yLearn,"phrases learned in "+y],[streakDays(),"days in a row"],[streakInfo().used[dayKey().slice(0,7)]?"Used":"Ready","streak saver this month"],[yDays,"days practised in "+y],[ans?Math.round(right/ans*100)+"%":"–","right answers"]]
     .map(t=>'<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>').join("");
   $("#medals").innerHTML=rewards().map(medalHtml).join("");
+  const ms=missList();
+  $("#missList").innerHTML=ms.length?ms.map(p=>'<div class="item"><div class="t"><p class="e">'+esc(p.en)+'</p><p class="note">'+esc(p.fr)+'</p></div><div class="a"><span class="state">missed '+p.miss+(p.miss===1?" time":" times")+'</span></div></div>').join("")
+    :'<p class="note">No mistakes to work on. They show up here when you miss a phrase in a round.</p>';
+  $("#missGo").hidden=!ms.length;
   $("#yTitle").textContent=y;
   let h="";const first=new Date(y,0,1),offset=(first.getDay()+6)%7;
   for(let i=0;i<offset;i++)h+='<i class="pad"></i>';
@@ -833,6 +949,7 @@ function renderStats(){
   $("#wonList").innerHTML=won.length?won.map(p=>'<div class="item"><div class="t"><p class="e">'+esc(p.en)+'</p><p class="note">'+esc(p.fr)+'</p></div><div class="a"><span class="state">'+esc(p.wonOn)+'</span></div></div>').join("")
     :'<p class="note">Nothing validated in '+y+' yet. Write a phrase right five times in a row.</p>';
 }
+$("#missGo").addEventListener("click",()=>{prac.only=true;prac.retry=[];prac.q=null;if(tab()==="practice")pracNext();else location.hash="#practice"});
 $("#yPrev").addEventListener("click",()=>{statsYear--;renderStats()});
 $("#yNext").addEventListener("click",()=>{statsYear++;renderStats()});
 
@@ -843,7 +960,7 @@ function renderTabs(){
   ["play","practice","notes","phrases","stats"].forEach(n=>{$("#"+n).hidden=n!==t;const a=document.querySelector('nav a[data-tab="'+n+'"]');if(n===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 }
 function renderAll(force){
-  renderChrome();renderSelects();renderList();renderStats();renderNotes();
+  renderChrome();renderSelects();renderList();renderStats();renderNotes();renderVoice();
   if(force||play.mode==="idle"||play.mode==="done")renderPlay();
   if(tab()==="practice"&&!prac.q&&gotPhrases)pracNext();
 }
