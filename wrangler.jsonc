@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "five-in-a-row",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // No id: wrangler creates the KV namespace on the first deploy and links it.
+  "kv_namespaces": [{ "binding": "FIVE_KV" }]
+}

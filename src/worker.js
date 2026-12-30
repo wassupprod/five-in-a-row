@@ -11,7 +11,7 @@ async function keyFor(code) {
   return "s:" + [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function onRequest({ request, env }) {
+async function state(request, env) {
   if (!env.FIVE_KV) return json({ error: "Storage is not set up: bind a KV namespace as FIVE_KV." }, 500);
   const code = request.headers.get("x-five-code") || "";
   if (code.length < 8 || code.length > 100) return json({ error: "The code must have 8 to 100 characters." }, 400);
@@ -35,3 +35,11 @@ export async function onRequest({ request, env }) {
   }
   return json({ error: "Method not allowed." }, 405);
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/state") return state(request, env);
+    return env.ASSETS.fetch(request);
+  },
+};

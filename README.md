@@ -5,17 +5,16 @@ Un quiz d'une minute par jour pour apprendre ses expressions en anglais : la phr
 ## Contenu
 
 - `public/` : l'application (une seule page, sans étape de build), le logo, les icônes et `seed.json` (les 140 phrases de départ).
-- `functions/api/state.js` : la petite fonction Cloudflare qui enregistre la progression, pour la retrouver sur tous les appareils.
+- `src/worker.js` : le petit Worker Cloudflare qui sert l'application et enregistre la progression, pour la retrouver sur tous les appareils.
+- `wrangler.jsonc` : la configuration du déploiement (dossier `public`, stockage KV `FIVE_KV`).
 
-## Déployer sur Cloudflare Pages
+## Déployer sur Cloudflare
 
-1. Dans Cloudflare : **Workers & Pages → Create → Pages → Connect to Git**, puis choisir ce dépôt.
-2. Réglages de build : aucun framework, **Build command** vide, **Build output directory** : `public`.
-3. Créer l'espace de stockage : **Storage & Databases → KV → Create**, par exemple `five-in-a-row`.
-4. Dans le projet Pages : **Settings → Bindings → Add → KV namespace**, nom de variable `FIVE_KV`, en choisissant l'espace créé à l'étape 3.
-5. Relancer un déploiement (**Deployments → Retry deployment**) pour que la liaison soit prise en compte.
+1. Dans Cloudflare : **Workers & Pages → Create → Import a repository**, puis choisir ce dépôt.
+2. Laisser les réglages proposés : **Build command** vide, **Deploy command** `npx wrangler deploy`.
+3. Cliquer sur **Deploy**.
 
-Sans l'étape 4, l'application fonctionne quand même, mais la progression reste sur l'appareil.
+L'espace de stockage KV est créé automatiquement au premier déploiement (wrangler 4.45 ou plus récent). Si le déploiement signale que `FIVE_KV` n'existe pas, créez un espace KV dans **Storage & Databases → KV**, puis ajoutez son identifiant dans `wrangler.jsonc` : `{ "binding": "FIVE_KV", "id": "..." }`.
 
 ## Sauvegarde
 
