@@ -1,4 +1,4 @@
-# Five in a row
+# 60 Seconds of English
 
 Un quiz d'une minute par jour pour apprendre ses expressions en anglais : la phrase s'affiche en français, on l'écrit en anglais, et il faut la réussir cinq fois pour la valider.
 
