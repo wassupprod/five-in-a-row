@@ -660,8 +660,7 @@ function pracMake(){
   const ph=p=>({kind:"phrase",id:p.id,key:"p"+p.id,chip:themeChip(p.theme),say:"Say it in English",prompt:p.fr,ans:p.en,speak:p.en});
   if(prac.only){const m=missList();if(m.length)return Object.assign(ph(any(m)),{chip:'<span class="chip t-personal">My mistakes</span>'});prac.only=false}
   const r=Math.random();
-  if(r<.35&&list.length)return ph(any(list));
-  if(r<.47&&list.length&&canSpeak){const p=any(list);return {kind:"listen",id:p.id,key:"l"+p.id,chip:'<span class="chip t-work">Listening</span>',say:"Write what you hear",ans:p.en,speak:p.en,also:p.fr}}
+  if(r<.45&&list.length)return ph(any(list));
   if(r<.60&&list.length>=3){
     const fresh=list.filter(p=>p.seen===0),p=any(fresh.length&&Math.random()<.7?fresh:list);
     const wrong=shuffle(list.filter(x=>x.id!==p.id&&x.fr!==p.fr)).slice(0,2).map(x=>x.fr);
@@ -706,7 +705,7 @@ function pracRender(){
       '</div><div class="row"><span class="spacer"></span><button class="btn small" type="button" id="pracSkip">Skip</button></div>'+foot;
   }else if(prac.mode==="ask"){
     el.innerHTML=head+'<form id="pracForm" class="row" style="flex-direction:column;align-items:stretch;gap:14px" autocomplete="off">'+
-      '<div class="inrow"><input id="pracAnswer" type="text" aria-label="Your answer in English" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(prac.hinted?esc(hintOf(q.ans)):"Type it here")+'">'+micHtml()+'</div>'+
+      '<div class="inrow"><input id="pracAnswer" type="text" aria-label="Your answer in English" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(prac.hinted?esc(hintOf(q.ans)):"Type it here")+'"></div>'+
       '<div class="row"><span class="spacer"></span><button class="btn" type="button" id="pracHint"'+(prac.hinted?" disabled":"")+'>Hint</button><button class="btn" type="button" id="pracSkip">Skip</button><button class="btn primary" type="submit">Check</button></div><button class="btn small idk" type="button" id="pracIdk">I don&#39;t know</button></form>'+
       (q.kind==="phrase"?'<button class="linkish" id="pracDrop" type="button">Too easy? Swipe left, or tap here, to take it out of the quiz.</button>':"")+foot;
     if(tab()==="practice")$("#pracAnswer").focus();
