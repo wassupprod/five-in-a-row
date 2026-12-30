@@ -52,6 +52,8 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media (max-width:520px){nav{gap:6px}nav a{flex-direction:column;gap:2px;font-size:12px;padding:8px 2px}}
 nav a{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;text-decoration:none;color:var(--soft);font-weight:800;border:2px solid var(--rule);border-radius:14px;background:var(--sheet)}
 nav a[aria-current="page"]{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+nav a[data-tab="play"]{color:var(--good);border-color:var(--good)}
+nav a[data-tab="play"][aria-current="page"]{color:var(--good);border-color:var(--good);background:var(--good-bg)}
 .note{font-size:14px;color:var(--soft)}
 .banner{background:var(--bad-bg);border-radius:14px;padding:10px 14px;font-size:14px}
 section[hidden]{display:none}
