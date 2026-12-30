@@ -45,7 +45,6 @@ svg.ic{width:20px;height:20px;flex:none;vertical-align:-4px}
 .brand h1{font-size:24px;font-weight:900;letter-spacing:-.01em}
 .mascot{color:var(--accent);flex:none}
 .score{display:flex;gap:8px;font-variant-numeric:tabular-nums}
-.flagbar{height:6px;border-radius:99px;background:linear-gradient(90deg,#c8102e 0 33.3%,#ffffff 33.3% 66.6%,#1f3a93 66.6%)}
 .score{align-items:center}
 .score .flags{display:inline-flex;gap:6px;margin-left:4px}
 .flag{width:27px;height:18px;border-radius:4px;display:block;box-shadow:0 0 0 1px var(--rule)}
@@ -59,6 +58,15 @@ nav a{display:flex;align-items:center;justify-content:center;gap:6px;padding:10p
 nav a[aria-current="page"]{border-color:var(--accent);color:var(--accent);background:var(--tint)}
 nav a[data-tab="play"]{color:var(--good);border-color:var(--good)}
 nav a[data-tab="play"][aria-current="page"]{color:var(--good);border-color:var(--good);background:var(--good-bg)}
+nav a[data-tab="practice"]{color:var(--sky);border-color:var(--sky)}
+nav a[data-tab="practice"][aria-current="page"]{background:var(--sky-bg)}
+nav a[data-tab="notes"]{color:var(--sun);border-color:var(--sun)}
+nav a[data-tab="notes"][aria-current="page"]{background:var(--sun-bg)}
+nav a[data-tab="phrases"]{color:var(--accent);border-color:var(--accent)}
+nav a[data-tab="phrases"][aria-current="page"]{background:var(--tint)}
+nav a[data-tab="stats"]{color:var(--bad);border-color:var(--bad)}
+nav a[data-tab="stats"][aria-current="page"]{background:var(--bad-bg)}
+nav a:not([aria-current="page"]){border-color:var(--rule)}
 .note{font-size:14px;color:var(--soft)}
 .banner{background:var(--bad-bg);border-radius:14px;padding:10px 14px;font-size:14px}
 section[hidden]{display:none}
@@ -194,7 +202,6 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
 </head>
 <body>
 <div class="wrap">
-  <div class="flagbar" aria-hidden="true"></div>
   <header class="top">
     <div class="brand">
       <svg class="applogo" width="44" height="44" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#5a54f5"/><path fill="#fff" d="M120 92h272a48 48 0 0 1 48 48v150a48 48 0 0 1-48 48H250l-72 62v-62h-58a48 48 0 0 1-48-48V140a48 48 0 0 1 48-48z"/><circle cx="196" cy="196" r="40" fill="#5a54f5"/><circle cx="316" cy="196" r="40" fill="#5a54f5"/><circle cx="206" cy="202" r="17" fill="#fff"/><circle cx="326" cy="202" r="17" fill="#fff"/><path d="M204 268q52 44 104 0" stroke="#5a54f5" stroke-width="20" fill="none" stroke-linecap="round"/><g fill="#ffb92e"><circle cx="252" cy="440" r="19"/><circle cx="302" cy="440" r="19"/><circle cx="352" cy="440" r="19"/><circle cx="402" cy="440" r="19"/><circle cx="452" cy="440" r="19"/></g></svg>
