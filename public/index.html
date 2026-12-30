@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five in a row</title>
+<meta name="description" content="One minute a day: write your everyday phrases in English, five times right to learn them.">
+<meta name="theme-color" content="#14162b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout idea: one bright, narrow column of big rounded cards; chunky press-down buttons; five pips fill up for five in a row. */
+:root{
+  --paper:#ffffff; --sheet:#ffffff; --tint:#f4f5fd; --ink:#2c2e45; --soft:#777c98; --rule:#e3e6f3;
+  --accent:#5a54f5; --accent-d:#3d37c4; --accent-ink:#ffffff;
+  --good:#1fa968; --good-bg:#def7ea; --bad:#e8425a; --bad-bg:#ffe4e8; --sun:#f59a00; --sun-bg:#fff1d6; --sky:#1b9be6; --sky-bg:#def1fd;
+  --display:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#14162b; --sheet:#1c1f3b; --tint:#23274a; --ink:#eef0ff; --soft:#a1a7cc; --rule:#30356a;
+  --accent:#8d88ff; --accent-d:#5d57d8; --accent-ink:#14123a;
+  --good:#44d493; --good-bg:#173b2d; --bad:#ff7889; --bad-bg:#47212b; --sun:#ffc04d; --sun-bg:#42331a; --sky:#5cc3ff; --sky-bg:#1a3550; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#14162b; --sheet:#1c1f3b; --tint:#23274a; --ink:#eef0ff; --soft:#a1a7cc; --rule:#30356a;
+  --accent:#8d88ff; --accent-d:#5d57d8; --accent-ink:#14123a;
+  --good:#44d493; --good-bg:#173b2d; --bad:#ff7889; --bad-bg:#47212b; --sun:#ffc04d; --sun-bg:#42331a; --sky:#5cc3ff; --sky-bg:#1a3550; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--display);font-size:16px;line-height:1.45;font-weight:600;-webkit-text-size-adjust:100%}
+.wrap{max-width:600px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+svg.ic{width:20px;height:20px;flex:none;vertical-align:-4px}
+.sun{color:var(--sun)} .sky{color:var(--sky)} .good{color:var(--good)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:24px;font-weight:900;letter-spacing:-.01em}
+.mascot{color:var(--accent);flex:none}
+.score{display:flex;gap:8px;font-variant-numeric:tabular-nums}
+.score span{font-size:12px;font-weight:800}
+.score div{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;font-weight:900}
+.score .sun{background:var(--sun-bg)} .score .sky{background:var(--sky-bg)} .score .good{background:var(--good-bg)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav a{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;text-decoration:none;color:var(--soft);font-weight:800;border:2px solid var(--rule);border-radius:14px;background:var(--sheet)}
+nav a[aria-current="page"]{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+.note{font-size:14px;color:var(--soft)}
+.banner{background:var(--bad-bg);border-radius:14px;padding:10px 14px;font-size:14px}
+section[hidden]{display:none}
+section{display:flex;flex-direction:column;gap:18px}
+
+.sheet{background:var(--sheet);border:2px solid var(--rule);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;min-height:300px}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);flex-wrap:wrap}
+.prog{flex:1;min-width:120px;height:14px;border-radius:99px;background:var(--rule);overflow:hidden}
+.prog u{display:block;height:100%;border-radius:99px;background:var(--good);transition:width .3s}
+.count{font-weight:900;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;background:var(--tint);color:var(--accent)}
+.chip svg.ic{width:15px;height:15px;vertical-align:0}
+.chip.t-work{background:var(--sky-bg);color:var(--sky)} .chip.t-personal{background:var(--bad-bg);color:var(--bad)}
+.chip.t-food{background:var(--sun-bg);color:var(--sun)} .chip.t-ok{background:var(--good-bg);color:var(--good)}
+.fr{font-size:clamp(24px,6.4vw,32px);font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.say{font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+#answer{width:100%;border:2px solid var(--rule);background:var(--tint);padding:14px 16px;font-size:20px;font-weight:700;border-radius:16px}
+#answer:focus{outline:0;border-color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:2px solid var(--rule);background:var(--sheet);padding:11px 20px;border-radius:14px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:14px;box-shadow:0 4px 0 var(--rule);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--accent-d)}
+.btn.small{padding:6px 12px;font-size:12px;box-shadow:0 3px 0 var(--rule);border-radius:11px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--rule)}
+.btn.primary:not(:disabled):active{box-shadow:0 1px 0 var(--accent-d)}
+.spacer{flex:1}
+#askForm .btn.primary{flex:1 1 100%;padding:14px 20px;font-size:16px}
+.tally{display:inline-flex;gap:4px;vertical-align:middle}
+.tally i{border-radius:50%;background:var(--rule)}
+.tally i.on{background:var(--sun)}
+.fb{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.fb.ok{background:var(--good-bg)} .fb.ko{background:var(--bad-bg)}
+.verdict{font-weight:900;font-size:18px;display:flex;gap:8px;align-items:flex-start}
+.verdict svg.ic{width:24px;height:24px;vertical-align:0}
+.verdict.ok{color:var(--good)} .verdict.ko{color:var(--bad)}
+.right{font-size:22px;font-weight:800;overflow-wrap:anywhere}
+.yours{color:var(--soft);text-decoration:line-through;overflow-wrap:anywhere}
+.gain{font-weight:900;color:var(--good)}
+.today{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--tint);border-radius:18px;padding:14px 16px}
+.today strong{font-size:18px;font-weight:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hero{display:flex;gap:14px;align-items:center}
+.hello{font-size:22px;font-weight:900;line-height:1.2}
+.desk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.desk li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--rule);border-radius:14px}
+.desk .lf{display:flex;gap:8px;align-items:center;min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+.desk .lf svg{color:var(--accent)}
+.decide{border:2px solid var(--good);border-radius:16px;padding:14px;background:var(--good-bg);display:flex;flex-direction:column;gap:8px}
+.decide .en{font-weight:900;font-size:18px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border-radius:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.pill.sky{background:var(--sky-bg)} .pill.sun{background:var(--sun-bg)} .pill.good{background:var(--good-bg)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.pop{animation:pop .25s ease-out}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.hero .mascot{animation:bob 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pop,.hero .mascot{animation:none}.prog u{transition:none}}
+
+.panel{background:var(--sheet);border:2px solid var(--rule);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:18px;font-weight:900}
+label{font-size:13px;font-weight:800;color:var(--soft);display:flex;flex-direction:column;gap:4px}
+textarea,input[type=text],select{border:2px solid var(--rule);border-radius:12px;background:var(--sheet);padding:8px 10px;font-weight:700;color:var(--ink)}
+textarea{min-height:110px;resize:vertical;width:100%}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.group h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);padding:10px 0 6px;display:flex;justify-content:space-between;align-items:center;font-weight:900}
+.item{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px 0;border-top:2px solid var(--rule);align-items:center}
+.item .t{min-width:0}
+.item .t p{overflow-wrap:anywhere}
+.item .t .f{color:var(--soft)}
+.item .t .e{font-weight:900;font-size:17px}
+.item .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.state{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.state.won{color:var(--good)}
+
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.overlay{position:fixed;inset:0;background:color-mix(in srgb,var(--paper) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay[hidden]{display:none}
+.overlay .panel{max-width:440px;width:100%}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.medal{display:flex;gap:10px;align-items:center;border:2px dashed var(--rule);border-radius:16px;padding:10px;color:var(--soft);background:var(--sheet)}
+.medal svg{flex:none}
+.medal b{display:block;font-size:14px;line-height:1.2;font-weight:900}
+.medal span{font-size:12px;font-variant-numeric:tabular-nums}
+.medal.got{border:2px solid var(--sun);background:var(--sun-bg);color:var(--ink)}
+.medal.got svg{color:var(--sun)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.tile{background:var(--tint);border-radius:18px;padding:14px}
+.tile b{display:block;font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--accent)}
+.tile span{font-size:12px;color:var(--soft)}
+.yearbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,9px);grid-auto-columns:9px;gap:2px;width:max-content;padding:2px}
+.heat i{border-radius:3px;background:var(--rule)}
+.heat i.pad{background:transparent}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 35%,var(--rule))}
+.heat i.l2{background:color-mix(in srgb,var(--accent) 65%,var(--rule))}
+.heat i.l3{background:var(--accent)}
+.heat i.won{box-shadow:0 0 0 1.5px var(--sun)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--soft);align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:110px}
+.months div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums}
+.months u{display:block;width:100%;background:var(--good);border-radius:5px 5px 0 0;min-height:3px;text-decoration:none}
+.months em{font-style:normal;color:var(--ink);font-weight:900}
+.bar{height:12px;background:var(--rule);border-radius:99px;overflow:hidden}
+.bar u{display:block;height:100%;background:var(--good);border-radius:99px}
+.themeRow{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.themeRow>span:first-child{display:flex;gap:6px;align-items:center;color:var(--ink)}
+.themeRow svg{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 4px;border-bottom:2px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="applogo" width="44" height="44" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#5a54f5"/><path fill="#fff" d="M120 92h272a48 48 0 0 1 48 48v150a48 48 0 0 1-48 48H250l-72 62v-62h-58a48 48 0 0 1-48-48V140a48 48 0 0 1 48-48z"/><circle cx="196" cy="196" r="40" fill="#5a54f5"/><circle cx="316" cy="196" r="40" fill="#5a54f5"/><circle cx="206" cy="202" r="17" fill="#fff"/><circle cx="326" cy="202" r="17" fill="#fff"/><path d="M204 268q52 44 104 0" stroke="#5a54f5" stroke-width="20" fill="none" stroke-linecap="round"/><g fill="#ffb92e"><circle cx="252" cy="440" r="19"/><circle cx="302" cy="440" r="19"/><circle cx="352" cy="440" r="19"/><circle cx="402" cy="440" r="19"/><circle cx="452" cy="440" r="19"/></g></svg>
+      <h1>Five in a row</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <div class="sun"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3-1-6 2-10z"/></svg><b id="sStreak">0</b><span>day streak</span></div>
+      <div class="good"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v5M8 20h8"/></svg><b id="sLearned">0</b><span>learned</span></div>
+    </div>
+  </header>
+  <nav aria-label="Sections">
+    <a href="#play" data-tab="play"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Play</a>
+    <a href="#phrases" data-tab="phrases"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Phrases</a>
+    <a href="#stats" data-tab="stats"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</a>
+  </nav>
+  <div id="banner" class="banner" hidden></div>
+
+  <section id="play">
+    <div class="today">
+      <div><strong><span id="todayText">Today: 0 of 5</span><span id="todayPips"></span></strong><p class="note" id="todaySub">Five right answers. About one minute.</p></div>
+      <label>Theme<select id="playTheme"><option value="">All themes</option></select></label>
+    </div>
+    <div class="sheet" id="sheet"><p class="note">Opening your notebook…</p></div>
+  </section>
+
+  <section id="phrases" hidden>
+    <form class="panel" id="importForm">
+      <h2>Add your phrases</h2>
+      <p class="note">One per line, French first, then English: <b>Ça marche = Sounds good</b>. Several accepted answers: separate them with <b>/</b>.</p>
+      <label for="importText">Phrases<textarea id="importText" placeholder="Je te tiens au courant = I'll keep you posted&#10;Ça dépend = It depends"></textarea></label>
+      <div class="row">
+        <label for="importTheme">Theme<input type="text" id="importTheme" list="themeList" value="Work" maxlength="30"></label>
+        <datalist id="themeList"></datalist>
+        <span class="spacer"></span>
+        <button class="btn primary" type="submit">Add to my list</button>
+      </div>
+      <p class="note" id="importMsg" aria-live="polite"></p>
+    </form>
+    <div class="filters">
+      <label for="fTheme">Theme<select id="fTheme"><option value="">All themes</option></select></label>
+      <label for="fState">Status<select id="fState"><option value="">All</option><option value="quiz">In the quiz</option><option value="won">Validated, to decide</option><option value="aside">Set aside</option></select></label>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="stats" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="panel"><h2>Rewards</h2><p class="note">For coming back every day, for the time you put in, and for the phrases you validate.</p><div class="medals" id="medals"></div></div>
+    <div class="panel">
+      <div class="yearbar">
+        <button class="btn small" id="yPrev" type="button" aria-label="Previous year">‹</button>
+        <h2 id="yTitle">2026</h2>
+        <button class="btn small" id="yNext" type="button" aria-label="Next year">›</button>
+      </div>
+      <div class="scroll"><div class="heat" id="heat"></div></div>
+      <div class="legend"><span><i style="background:var(--rule)"></i>no practice</span><span><i style="background:var(--accent)"></i>more answers</span><span><i style="background:var(--rule);box-shadow:0 0 0 1.5px var(--sun)"></i>a phrase validated</span></div>
+      <h3 style="font-size:14px">Phrases validated per month</h3>
+      <div class="months" id="months"></div>
+    </div>
+    <div class="panel"><h2>By theme</h2><div id="byTheme" style="display:flex;flex-direction:column;gap:8px"></div></div>
+    <div class="panel"><h2>Last 7 days</h2><div class="scroll"><table id="week"></table></div></div>
+    <div class="panel"><h2>Validated this year</h2><div id="wonList"></div></div>
+  </section>
+  <footer class="foot"><span class="note" id="syncState"></span><button class="btn small" id="codeChange" type="button">Change my code</button></footer>
+</div>
+<div id="codeBox" class="overlay" hidden>
+  <form id="codeForm" class="panel" autocomplete="off">
+    <h2>Your personal code</h2>
+    <p class="note">Choose a code of at least 8 characters. Type the same code on your phone and on your computer to find the same progress everywhere. Keep it to yourself: anyone who has it can open your phrases.</p>
+    <label for="codeInput">Code<input type="text" id="codeInput" maxlength="100" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <p class="note" id="codeMsg" aria-live="polite" style="color:var(--bad)"></p>
+    <div class="row"><button class="btn" type="button" id="codeCancel" hidden>Cancel</button><span class="spacer"></span><button class="btn primary" type="submit">Save and start</button></div>
+  </form>
+</div>
+
+<script>
+"use strict";
+const GOAL=5, NEED=5, DESK=5, PT_RIGHT=10, PT_HINT=5, PT_WON=50;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dayKey=(d=new Date())=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const num=v=>Number.isFinite(+v)?+v:0;
+
+let db=null, mem=false, gotPhrases=false, gotDays=false, memId=0;
+const phrases=new Map(), days=new Map(), pending={}, chain={};
+let play={mode:"idle"}, statsYear=new Date().getFullYear();
+let boot={}, slow=false;
+
+/* ---------- data ---------- */
+function cleanPhrase(id,d){d=d||{};return{id,fr:String(d.fr||""),en:String(d.en||""),theme:String(d.theme||"Other"),
+  streak:num(d.streak),status:["quiz","won","aside"].includes(d.status)?d.status:"quiz",seen:num(d.seen),right:num(d.right),
+  last:num(d.last),added:num(d.added),wonOn:typeof d.wonOn==="string"?d.wonOn:""}}
+function cleanDay(d){d=d||{};return{answers:num(d.answers),right:num(d.right),points:num(d.points),learned:num(d.learned),seconds:num(d.seconds)}}
+function save(path,data){
+  if(!db)return;
+  const body=data?JSON.parse(JSON.stringify(data)):null;
+  pending[path]=(pending[path]||0)+1;
+  chain[path]=(chain[path]||Promise.resolve()).then(()=>body?db.doc(path).set(body):db.doc(path).delete())
+    .catch(()=>banner("A change could not be saved. Check your connection, then answer again."))
+    .finally(()=>{pending[path]--});
+}
+function savePhrase(p){const {id,...body}=p;save("phrases/"+id,body)}
+function today(){const k=dayKey();if(!days.has(k))days.set(k,cleanDay());return days.get(k)}
+function saveToday(){save("days/"+dayKey(),today())}
+function banner(t){const b=$("#banner");b.textContent=t||"";b.hidden=!t}
+
+async function connect(){
+  const timer=setTimeout(()=>{if(!gotPhrases){slow=true;banner("Your saved phrases can't be reached yet. Still trying…")}},10000);
+  try{db=makeStore()}catch(e){db=null}
+  if(!db){clearTimeout(timer);mem=true;gotPhrases=gotDays=true;
+    banner("Saving isn't available in this browser, so progress here won't be kept.");renderAll();return}
+  const fail=()=>{clearTimeout(timer);banner("The connection to your saved data was lost. Reopen the page to continue.")};
+  db.collection("phrases").onSnapshot(s=>{
+    const seen=new Set();
+    s.docs.forEach(d=>{seen.add(d.id);if(pending["phrases/"+d.id]>0&&phrases.has(d.id))return;phrases.set(d.id,cleanPhrase(d.id,d.data()))});
+    for(const id of [...phrases.keys()])if(!seen.has(id)&&!(pending["phrases/"+id]>0))phrases.delete(id);
+    if(!s.metadata.fromCache){clearTimeout(timer);if(slow){slow=false;banner("")}}
+    gotPhrases=true;renderAll();
+  },fail);
+  db.collection("days").onSnapshot(s=>{
+    s.docs.forEach(d=>{if(pending["days/"+d.id]>0&&days.has(d.id))return;days.set(d.id,cleanDay(d.data()))});
+    gotDays=true;renderAll();
+  },fail);
+  db.begin();
+}
+
+/* ---------- storage: this device first, then synced through /api/state ---------- */
+function makeStore(){
+  const LS="five.state.v1",LC="five.code",F=["answers","right","learned","seconds","points"];
+  const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const lput=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  let st={phrases:{},days:{}},ready=false,busy=false,again=false,timer=null;
+  const subs={phrases:[],days:[]};
+  try{const s=JSON.parse(lget(LS)||"null");if(s&&s.phrases&&s.days)st=s}catch(e){}
+  const snap=c=>({docs:Object.keys(st[c]).filter(id=>!st[c][id].del).map(id=>({id,data:()=>st[c][id]})),metadata:{fromCache:false}});
+  const fire=()=>{ready=true;["phrases","days"].forEach(c=>subs[c].forEach(f=>f(snap(c))))};
+  const say=t=>{const e=$("#syncState");if(e)e.textContent=t};
+  function merge(a,b){
+    const out={phrases:Object.assign({},a.phrases),days:Object.assign({},a.days)};
+    for(const id in b.phrases||{}){const r=b.phrases[id],l=out.phrases[id];if(r&&typeof r==="object"&&(!l||num(r.upd)>num(l.upd)))out.phrases[id]=r}
+    for(const k in b.days||{}){const r=b.days[k]||{},l=out.days[k]||{},m={};F.forEach(f=>m[f]=Math.max(num(l[f]),num(r[f])));m.upd=Math.max(num(l.upd),num(r.upd));out.days[k]=m}
+    return out;
+  }
+  async function api(method,body){
+    const r=await fetch("/api/state",{method,headers:{"x-five-code":lget(LC)||"","content-type":"application/json"},body});
+    if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
+  }
+  async function sync(){
+    if(!lget(LC))return;
+    if(busy){again=true;return}
+    busy=true;say("Saving…");
+    try{
+      const remote=await api("GET"),before=JSON.stringify(st);
+      st=merge(st,remote);
+      if(!Object.keys(st.phrases).length){
+        const seed=await (await fetch("seed.json")).json();
+        for(const id in seed.phrases)st.phrases[id]=Object.assign({},seed.phrases[id],{upd:1});
+        for(const k in seed.days)st.days[k]=Object.assign({},seed.days[k],{upd:1});
+      }
+      const now=JSON.stringify(st);lput(LS,now);
+      if(now!==before||!ready)fire();
+      if(now!==JSON.stringify(merge({phrases:{},days:{}},remote)))await api("PUT",now);
+      say("Saved on all your devices");
+    }catch(e){if(!ready)fire();say("Offline. Saved on this device, will sync later.")}
+    busy=false;if(again){again=false;sync()}
+  }
+  function changed(){lput(LS,JSON.stringify(st));clearTimeout(timer);timer=setTimeout(sync,1200)}
+  function begin(){
+    if(Object.keys(st.phrases).length)setTimeout(fire,0);
+    if(lget(LC))sync();else askCode(false);
+  }
+  function askCode(canCancel){
+    const box=$("#codeBox");box.hidden=false;$("#codeCancel").hidden=!canCancel;$("#codeInput").value="";$("#codeMsg").textContent="";$("#codeInput").focus();
+  }
+  $("#codeForm").addEventListener("submit",e=>{
+    e.preventDefault();const v=$("#codeInput").value.trim();
+    if(v.length<8){$("#codeMsg").textContent="Use at least 8 characters.";return}
+    lput(LC,v);$("#codeBox").hidden=true;sync();
+  });
+  $("#codeCancel").addEventListener("click",()=>{$("#codeBox").hidden=true});
+  $("#codeChange").addEventListener("click",()=>askCode(true));
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
+  let n=0;
+  return {begin,
+    collection:c=>({onSnapshot:f=>{subs[c].push(f);if(ready)setTimeout(()=>f(snap(c)),0);return()=>{}},
+      doc:()=>({id:"u"+Date.now().toString(36)+(n++).toString(36)+Math.random().toString(36).slice(2,6)})}),
+    doc:p=>{const i=p.indexOf("/"),c=p.slice(0,i),id=p.slice(i+1);return{
+      set:async d=>{st[c][id]=Object.assign({},d,{upd:Date.now()});changed()},
+      delete:async()=>{st[c][id]={del:true,upd:Date.now()};changed()}}}};
+}
+/* ---------- answers ---------- */
+function norm(s){
+  return String(s).toLowerCase().replace(/[’‘`´]/g,"'")
+    .replace(/\bcan't\b/g,"cannot").replace(/\bcan not\b/g,"cannot").replace(/\bwon't\b/g,"will not").replace(/n't\b/g," not")
+    .replace(/\bi'm\b/g,"i am").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'ll\b/g," will")
+    .replace(/\b(it|that|what|he|she|there|here|where|how|who)'s\b/g,"$1 is")
+    .replace(/[^\p{L}\p{N}' ]+/gu," ").replace(/\s+/g," ").trim();
+}
+const alts=en=>String(en).split(/\s+\/\s+/).map(s=>s.trim()).filter(Boolean);
+const accepts=(en,typed)=>alts(en).some(a=>norm(a)===norm(typed));
+const hintOf=en=>(alts(en)[0]||"").split(" ").map(w=>w[0]+w.slice(1).replace(/[\p{L}\p{N}]/gu,"·")).join(" ");
+
+function tally(n,size){
+  const d=size&&size<30?10:14;let s='<span class="tally" role="img" aria-label="'+n+' of 5 in a row">';
+  for(let i=0;i<5;i++)s+='<i'+(i<n?' class="on"':"")+' style="width:'+d+'px;height:'+d+'px"></i>';
+  return s+"</span>";
+}
+const IC={"flame": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3-1-6 2-10z\"/></svg>", "gem": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M6 4h12l4 6-10 11L2 10z\"/></svg>", "trophy": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v5M8 20h8\"/></svg>", "check": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7\"/></svg>", "cross": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>", "clock": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "work": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V4h6v3\"/></svg>", "personal": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.400 12 20 12 20z\"/></svg>", "travel": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M2 12l20-9-7 19-3.500-7.500z\"/></svg>", "food": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 3v5a2 2 0 0 0 4 0V3M7 3v18M17 21v-9c-2-2-2-7 0-9z\"/></svg>", "other": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v11H10l-5 4v-4H4z\"/></svg>", "play": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 5l11 7-11 7z\"/></svg>", "list": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 7h14M5 12h14M5 17h14\"/></svg>", "chart": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 20V11M12 20V4M19 20v-6\"/></svg>"};
+const MASCOT="<svg class=\"mascot\" width=\"64\" height=\"64\" viewBox=\"0 0 64 60\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M10 4h44a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H30L18 57V46h-8a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z\"/><circle cx=\"23\" cy=\"22\" r=\"6.500\" fill=\"#fff\"/><circle cx=\"41\" cy=\"22\" r=\"6.500\" fill=\"#fff\"/><circle cx=\"24.500\" cy=\"23\" r=\"2.800\" fill=\"#22233a\"/><circle cx=\"42.500\" cy=\"23\" r=\"2.800\" fill=\"#22233a\"/><path d=\"M24 33q8 7 16 0\" stroke=\"#fff\" stroke-width=\"3.200\" fill=\"none\" stroke-linecap=\"round\"/></svg>";
+function themeKey(t){t=String(t).toLowerCase();return /work|travail|job|boulot/.test(t)?"work":/perso|life|vie/.test(t)?"personal":/travel|voyage|trip/.test(t)?"travel":/food|nourriture|restaurant|cuisine/.test(t)?"food":"other"}
+const themeIcon=t=>IC[themeKey(t)];
+const themeChip=t=>'<span class="chip t-'+themeKey(t)+'">'+themeIcon(t)+esc(t)+'</span>';
+
+/* ---------- play ---------- */
+function themes(){return [...new Set([...phrases.values()].map(p=>p.theme))].sort((a,b)=>a.localeCompare(b))}
+let lastIds=[];
+function desk(){
+  const th=$("#playTheme").value;
+  return [...phrases.values()].filter(p=>p.status==="quiz"&&(!th||p.theme===th));
+}
+function draw(){
+  const live=shuffle(desk()),other=live.filter(p=>!lastIds.includes(p.id));
+  return other.concat(live.filter(p=>lastIds.includes(p.id))).slice(0,DESK);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startSession(){
+  const ids=shuffle(draw().map(p=>p.id));if(!ids.length)return;lastIds=ids.slice();
+  play={mode:"ask",total:ids.length,before:new Set(rewards().filter(m=>m.got).map(m=>m.id)),ids,i:0,results:[],points:0,won:[],t0:Date.now(),q0:Date.now(),hinted:false};
+  renderPlay();
+}
+function current(){return phrases.get(play.ids[play.i])}
+function check(){
+  const p=current(),inp=$("#answer");if(!p||!inp)return;
+  const typed=inp.value;if(!typed.trim()){inp.focus();return}
+  const ok=accepts(p.en,typed),d=today();let pts=0;
+  p.seen++;p.last=Date.now();
+  if(ok){p.right++;p.streak++;pts=play.hinted?PT_HINT:PT_RIGHT;
+    if(p.streak>=NEED){p.status="won";p.wonOn=dayKey();pts+=PT_WON;d.learned++;play.won.push(p.id)}}
+  else{p.streak=0;play.ids.push(p.id)}
+  d.answers++;if(ok)d.right++;d.points+=pts;d.seconds+=Math.min(60,Math.round((Date.now()-play.q0)/1000));
+  play.points+=pts;play.results.push(ok);
+  play.mode="feedback";play.last={ok,typed,pts};
+  savePhrase(p);saveToday();renderChrome();renderPlay();
+}
+function next(){
+  if(play.i+1>=play.ids.length){play.mode="done";play.secs=Math.round((Date.now()-play.t0)/1000)}
+  else{play.i++;play.mode="ask";play.hinted=false;play.q0=Date.now()}
+  renderPlay();
+}
+function decide(id,status){
+  const p=phrases.get(id);if(!p)return;
+  p.status=status;if(status==="quiz")p.streak=0;
+  savePhrase(p);renderAll(true);
+}
+function dotsHtml(){
+  const done=play.results.filter(Boolean).length,t=play.total||play.ids.length;
+  return '<div class="prog" role="progressbar" aria-label="Phrases done" aria-valuemin="0" aria-valuemax="'+t+'" aria-valuenow="'+done+'"><u style="width:'+Math.max(5,done/t*100)+'%"></u></div><span class="count">'+done+' / '+t+'</span>';
+}
+function decideHtml(p){
+  return '<div class="decide pop"><p><span class="chip t-ok">'+IC.trophy+'Validated</span> '+tally(5,24)+'</p><p class="en">'+esc(p.en)+'</p><p class="note">'+esc(p.fr)+
+    '</p><div class="row"><button class="btn small" data-act="aside" data-id="'+esc(p.id)+'">Set aside</button><button class="btn small" data-act="quiz" data-id="'+esc(p.id)+'">Back in the quiz</button></div></div>';
+}
+function renderPlay(){
+  const el=$("#sheet");
+  if(!gotPhrases||!gotDays){el.innerHTML='<p class="note">Opening your notebook…</p>';return}
+  if(play.mode==="ask"){
+    const p=current();if(!p){play={mode:"idle"};return renderPlay()}
+    el.innerHTML='<div class="meta">'+themeChip(p.theme)+''+dotsHtml()+'</div>'+
+      '<p class="say">Say it in English</p><p class="fr">'+esc(p.fr)+'</p>'+
+      '<form id="askForm" class="row" style="flex-direction:column;align-items:stretch;gap:14px" autocomplete="off">'+
+      '<input id="answer" type="text" aria-label="Your answer in English" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(play.hinted?esc(hintOf(p.en)):"Type it here")+'">'+
+      '<div class="row">'+tally(p.streak)+'<span class="note">'+p.streak+' of 5 in a row</span><span class="spacer"></span>'+
+      '<button class="btn" type="button" id="hintBtn"'+(play.hinted?" disabled":"")+'>Hint</button><button class="btn primary" type="submit">Check</button></div></form>';
+    $("#answer").focus();
+  }else if(play.mode==="feedback"){
+    const p=current(),r=play.last;
+    el.innerHTML='<div class="meta">'+themeChip(p.theme)+''+dotsHtml()+'</div>'+
+      '<p class="fr">'+esc(p.fr)+'</p>'+
+      '<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>Right!</span></p>'
+           :'<p class="verdict ko">'+IC.cross+'<span>Not yet. The count starts again, and this one comes back before you finish.</span></p><p class="yours">'+esc(r.typed)+'</p>')+
+      '<p class="right">'+esc(p.en)+'</p></div>'+
+      '<div class="row"><span class="pop">'+tally(Math.min(p.streak,5))+'</span><span class="note">'+(p.status==="won"?"Five in a row. Validated!":p.streak+" of 5 in a row")+'</span><span class="spacer"></span>'+
+      '<button class="btn primary" id="nextBtn" type="button">'+(play.i+1>=play.ids.length?"Finish":"Next")+'</button></div>';
+    $("#nextBtn").focus();
+  }else if(play.mode==="done"){
+    const ok=play.results.filter(Boolean).length,tries=play.results.length,toDecide=play.won.map(id=>phrases.get(id)).filter(p=>p&&p.status==="won");
+    el.innerHTML='<div class="hero pop">'+MASCOT+'<div><p class="hello">Round done!</p><p class="note">Every phrase right. Nice work.</p></div></div>'+
+            '<div class="pills"><span class="pill good">'+IC.trophy+learnedCount()+' learned</span><span class="pill sun">'+IC.clock+play.secs+' s</span><span class="pill sky">'+IC.check+(tries>ok?tries+" tries":"All right first time")+'</span></div>'+
+      rewards().filter(m=>m.got&&!play.before.has(m.id)).map(m=>'<p class="note pop" style="background:var(--sheet);margin:0"><b style="color:var(--ink)">New reward:</b></p><div class="pop">'+medalHtml(m)+'</div>').join("")+
+      (toDecide.length?'<p class="note" style="background:var(--sheet)">You wrote these five times in a row. Keep practising them, or set them aside?</p>'+toDecide.map(decideHtml).join(""):"")+
+      '<div class="row"><span class="spacer"></span><button class="btn primary" id="againBtn" type="button">Continue with five more</button></div>';
+  }else{
+    const d=desk(),near=d.filter(p=>p.streak>0).sort((a,b)=>b.streak-a.streak).slice(0,5),waiting=[...phrases.values()].filter(p=>p.status==="won");
+    if(!phrases.size){el.innerHTML='<p class="hello">No phrases yet</p><p class="note" style="background:var(--sheet)">Add your own in the Phrases tab, then come back to play.</p><div class="row"><a class="btn primary" href="#phrases" style="text-decoration:none">Add phrases</a></div>';return}
+    el.innerHTML='<div class="hero">'+MASCOT+'<div><p class="hello">'+(today().right>=GOAL?"Goal done for today!":"Ready for today’s five?")+'</p></div></div>'+
+      (d.length?(near.length?'<p class="say">Closest to five</p>':"")+'<ul class="desk">'+near.map(p=>'<li><span class="lf">'+themeIcon(p.theme)+'<span>'+esc(p.fr)+'</span></span>'+tally(p.streak,24)+'</li>').join("")+'</ul>'
+               :'<p class="note" style="background:var(--sheet)">Nothing left to practise in this theme. Add phrases or put some back in the quiz.</p>')+
+      (waiting.length?waiting.map(decideHtml).join(""):"")+
+      '<div class="row"><span class="note" style="background:var(--sheet)">A round ends when every phrase is right.</span><span class="spacer"></span><button class="btn primary" id="startBtn" type="button"'+(d.length?"":" disabled")+'>Start</button></div>';
+  }
+}
+$("#sheet").addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="askForm")check()});
+$("#sheet").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="startBtn"||b.id==="againBtn")startSession();
+  else if(b.id==="nextBtn")next();
+  else if(b.id==="hintBtn"){play.hinted=true;const v=$("#answer").value;renderPlay();$("#answer").value=v}
+  else if(b.dataset.act)decide(b.dataset.id,b.dataset.act);
+});
+$("#playTheme").addEventListener("change",()=>{try{localStorage.setItem("fiveTheme",$("#playTheme").value)}catch(e){}if(play.mode==="idle"||play.mode==="done"){play={mode:"idle"};renderPlay()}});
+
+/* ---------- phrases tab ---------- */
+$("#importForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!gotPhrases){$("#importMsg").textContent="Your list is still loading. Try again in a moment.";return}
+  const theme=($("#importTheme").value.trim()||"Other").slice(0,30);
+  const have=new Set([...phrases.values()].map(p=>norm(p.fr)+"|"+norm(p.en)));
+  let added=0,skipped=0,dupe=0,t=Date.now();
+  $("#importText").value.split(/\r?\n/).forEach(line=>{
+    if(!line.trim())return;
+    const m=line.match(/^(.*?)\s*(?:\t|=|;)\s*(.+)$/);
+    if(!m||!m[1].trim()||!m[2].trim()){skipped++;return}
+    const fr=m[1].trim().slice(0,300),en=m[2].trim().slice(0,300),key=norm(fr)+"|"+norm(en);
+    if(have.has(key)){dupe++;return}
+    have.add(key);
+    const id=db?db.collection("phrases").doc().id:"m"+(++memId);
+    const p=cleanPhrase(id,{fr,en,theme,added:t++});phrases.set(id,p);savePhrase(p);added++;
+  });
+  $("#importMsg").textContent=added+" added to “"+theme+"”."+(dupe?" "+dupe+" already in your list.":"")+(skipped?" "+skipped+" skipped: write them as French = English.":"");
+  if(added)$("#importText").value="";
+  renderAll(true);
+});
+const STATE={quiz:"In the quiz",won:"Validated",aside:"Set aside"};
+function renderList(){
+  const ft=$("#fTheme").value,fs=$("#fState").value;
+  const rows=[...phrases.values()].filter(p=>(!ft||p.theme===ft)&&(!fs||p.status===fs));
+  if(!rows.length){$("#list").innerHTML='<p class="note">'+(phrases.size?"No phrase matches these filters.":"Your list is empty. Add phrases above.")+'</p>';return}
+  const by={};rows.sort((a,b)=>a.added-b.added).forEach(p=>(by[p.theme]=by[p.theme]||[]).push(p));
+  $("#list").innerHTML=Object.keys(by).sort((a,b)=>a.localeCompare(b)).map(th=>
+    '<div class="group"><h3>'+themeChip(th)+'<span>'+by[th].length+'</span></h3>'+by[th].map(p=>
+      '<div class="item"><div class="t"><p class="f">'+esc(p.fr)+'</p><p class="e">'+esc(p.en)+'</p></div>'+
+      '<div class="a"><span class="state '+p.status+'">'+STATE[p.status]+'</span>'+tally(Math.min(p.streak,5),24)+
+      (p.status==="quiz"?'<button class="btn small" data-act="aside" data-id="'+esc(p.id)+'">Set aside</button>'
+                        :'<button class="btn small" data-act="quiz" data-id="'+esc(p.id)+'">Back in the quiz</button>'+(p.status==="won"?'<button class="btn small" data-act="aside" data-id="'+esc(p.id)+'">Set aside</button>':""))+
+      '<button class="btn small" data-act="del" data-id="'+esc(p.id)+'" aria-label="Delete this phrase">Delete</button></div></div>').join("")+'</div>').join("");
+}
+$("#list").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;const id=b.dataset.id;
+  if(b.dataset.act==="del"){
+    if(b.dataset.sure){phrases.delete(id);save("phrases/"+id,null);renderAll(true)}
+    else{b.dataset.sure="1";b.textContent="Really delete?"}
+  }else decide(id,b.dataset.act);
+});
+$("#fTheme").addEventListener("change",renderList);$("#fState").addEventListener("change",renderList);
+
+/* ---------- rewards ---------- */
+function bestStreak(){
+  const ks=[...days.keys()].filter(k=>days.get(k).right>0).sort();let best=0,run=0,prev=null;
+  ks.forEach(k=>{const d=new Date(k+"T12:00:00");run=prev&&Math.round((d-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=d});
+  return best;
+}
+function rewards(){
+  let secs=0,goal=0,learn=0;days.forEach(d=>{secs+=d.seconds;if(d.right>=GOAL)goal++;learn+=d.learned});
+  const st=Math.max(streakDays(),bestStreak()),min=Math.floor(secs/60);
+  const r=(id,name,have,need,unit)=>({id,name,have:Math.min(have,need),need,unit,got:have>=need});
+  return [r("s1","First day",st,1,"day"),r("s5","Five days in a row",st,5,"days in a row"),r("s7","A full week",st,7,"days in a row"),
+    r("s30","A full month",st,30,"days in a row"),r("s100","One hundred days",st,100,"days in a row"),
+    r("g10","Ten daily goals",goal,10,"goals done"),r("g50","Fifty daily goals",goal,50,"goals done"),
+    r("t10","Ten minutes of practice",min,10,"minutes"),r("t60","One hour of practice",min,60,"minutes"),
+    r("v1","First phrase validated",learn,1,"validated"),r("v10","Ten phrases validated",learn,10,"validated"),r("v25","Twenty-five validated",learn,25,"validated")];
+}
+const MEDAL='<svg width="26" height="30" viewBox="0 0 26 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="11" r="8"/><path d="M8 18l-2 10 7-4 7 4-2-10"/></svg>';
+const medalHtml=m=>'<div class="medal'+(m.got?" got":"")+'">'+MEDAL+'<div><b>'+m.name+'</b><span>'+(m.got?"Earned":m.have+" / "+m.need+" "+m.unit)+'</span></div></div>';
+/* ---------- stats ---------- */
+function streakDays(){
+  let n=0;const d=new Date();
+  if(!(days.get(dayKey(d))||{}).right)d.setDate(d.getDate()-1);
+  while((days.get(dayKey(d))||{}).right>0){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+const learnedCount=()=>[...phrases.values()].filter(p=>p.status!=="quiz"||p.wonOn).length;
+function renderChrome(){
+  const learned=learnedCount();
+  $("#sStreak").textContent=streakDays();$("#sLearned").textContent=learned;
+  const r=Math.min(today().right,GOAL);
+  $("#todayText").textContent="Today: "+r+" of "+GOAL;$("#todayPips").innerHTML=tally(r);
+  $("#todaySub").textContent=today().right>=GOAL?"":"Five right answers. About one minute.";$("#todaySub").hidden=today().right>=GOAL;
+}
+function renderSelects(){
+  const th=themes();
+  [["#playTheme","All themes"],["#fTheme","All themes"]].forEach(([sel,all])=>{
+    const s=$(sel),v=s.value||(sel==="#playTheme"?boot.theme||"":"");
+    s.innerHTML='<option value="">'+all+'</option>'+th.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join("");
+    s.value=th.includes(v)?v:"";
+  });
+  $("#themeList").innerHTML=th.map(t=>'<option value="'+esc(t)+'">').join("");
+}
+function renderStats(){
+  const y=statsYear,list=[...phrases.values()];
+  let ans=0,right=0,yLearn=0,yDays=0,pts=0;const perMonth=Array(12).fill(0);
+  days.forEach((d,k)=>{ans+=d.answers;right+=d.right;pts+=d.points;if(k.startsWith(y+"-")){yLearn+=d.learned;if(d.answers)yDays++;perMonth[+k.slice(5,7)-1]+=d.learned}});
+  $("#tiles").innerHTML=[[learnedCount(),"phrases learned in total"],[yLearn,"phrases learned in "+y],[streakDays(),"days in a row"],[yDays,"days practised in "+y],[ans?Math.round(right/ans*100)+"%":"–","right answers"]]
+    .map(t=>'<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>').join("");
+  $("#medals").innerHTML=rewards().map(medalHtml).join("");
+  $("#yTitle").textContent=y;
+  let h="";const first=new Date(y,0,1),offset=(first.getDay()+6)%7;
+  for(let i=0;i<offset;i++)h+='<i class="pad"></i>';
+  for(const d=new Date(y,0,1);d.getFullYear()===y;d.setDate(d.getDate()+1)){
+    const k=dayKey(d),v=days.get(k)||{answers:0,learned:0},l=v.answers>=15?3:v.answers>=5?2:v.answers>0?1:0;
+    h+='<i class="'+(l?"l"+l:"")+(v.learned?" won":"")+'" title="'+k+': '+v.answers+' answers, '+v.learned+' validated"></i>';
+  }
+  $("#heat").innerHTML=h;
+  const mx=Math.max(1,...perMonth);
+  $("#months").innerHTML=perMonth.map((n,i)=>'<div><em>'+(n||"")+'</em><u style="height:'+Math.round(n/mx*70)+'px"></u><span>'+"JFMAMJJASOND"[i]+'</span></div>').join("");
+  const th=themes();
+  $("#byTheme").innerHTML=th.length?th.map(t=>{const all=list.filter(p=>p.theme===t),done=all.filter(p=>p.status!=="quiz"||p.wonOn).length;
+    return '<div class="themeRow"><span>'+themeIcon(t)+esc(t)+'</span><div class="bar"><u style="width:'+(all.length?done/all.length*100:0)+'%"></u></div><span>'+done+' / '+all.length+'</span></div>'}).join(""):'<p class="note">No phrases yet.</p>';
+  let w="<tr><th>Day</th><th>Answers</th><th>Right</th><th>Learned</th><th>Time</th></tr>";
+  for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dayKey(d),v=days.get(k)||cleanDay();
+    w+="<tr><td>"+(i===0?"Today":d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}))+"</td><td>"+v.answers+"</td><td>"+v.right+"</td><td>"+v.learned+"</td><td>"+v.seconds+" s</td></tr>"}
+  $("#week").innerHTML=w;
+  const won=list.filter(p=>p.wonOn&&p.wonOn.startsWith(y+"-")).sort((a,b)=>b.wonOn.localeCompare(a.wonOn));
+  $("#wonList").innerHTML=won.length?won.map(p=>'<div class="item"><div class="t"><p class="e">'+esc(p.en)+'</p><p class="note">'+esc(p.fr)+'</p></div><div class="a"><span class="state">'+esc(p.wonOn)+'</span></div></div>').join("")
+    :'<p class="note">Nothing validated in '+y+' yet. Write a phrase right five times in a row.</p>';
+}
+$("#yPrev").addEventListener("click",()=>{statsYear--;renderStats()});
+$("#yNext").addEventListener("click",()=>{statsYear++;renderStats()});
+
+/* ---------- shell ---------- */
+function tab(){const t=location.hash.slice(1);return ["play","phrases","stats"].includes(t)?t:"play"}
+function renderTabs(){
+  const t=tab();
+  ["play","phrases","stats"].forEach(n=>{$("#"+n).hidden=n!==t;const a=document.querySelector('nav a[data-tab="'+n+'"]');if(n===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+}
+function renderAll(force){
+  renderChrome();renderSelects();renderList();renderStats();
+  if(force||play.mode==="idle"||play.mode==="done")renderPlay();
+}
+addEventListener("hashchange",()=>{renderTabs();if(tab()==="play"&&(play.mode==="idle"||play.mode==="done"))renderPlay()});
+
+function start(data){
+  boot=data||{};
+  try{boot.theme=boot.theme||localStorage.getItem("fiveTheme")||""}catch(e){}
+  if(boot.draft)$("#importText").value=boot.draft;
+  if(boot.importTheme)$("#importTheme").value=boot.importTheme;
+  renderTabs();renderAll(true);connect();
+}
+start({});
+</script>
+</body>
+</html>
