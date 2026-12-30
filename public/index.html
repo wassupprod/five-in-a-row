@@ -80,6 +80,7 @@ section{display:flex;flex-direction:column;gap:18px}
 .btn:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--rule)}
 .btn.primary:not(:disabled):active{box-shadow:0 1px 0 var(--accent-d)}
 .spacer{flex:1}
+.idk{align-self:center}
 .linkish{background:none;border:0;padding:0;color:var(--soft);font-size:13px;text-decoration:underline;text-align:left}
 #sheet,#pracSheet,.item{touch-action:pan-y}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px);font-size:14px}
@@ -416,10 +417,10 @@ function startSession(){
   renderPlay();
 }
 function current(){return phrases.get(play.ids[play.i])}
-function check(){
+function check(giveUp){
   const p=current(),inp=$("#answer");if(!p||!inp)return;
-  const typed=inp.value;if(!typed.trim()){inp.focus();return}
-  const ok=accepts(p.en,typed),d=today();let pts=0;
+  const typed=giveUp===true?"":inp.value;if(giveUp!==true&&!typed.trim()){inp.focus();return}
+  const ok=giveUp!==true&&accepts(p.en,typed),d=today();let pts=0;
   p.seen++;p.last=Date.now();
   if(ok){p.right++;p.streak++;pts=play.hinted?PT_HINT:PT_RIGHT;
     if(p.streak>=NEED){p.status="won";p.wonOn=dayKey();pts+=PT_WON;d.learned++;play.won.push(p.id)}}
@@ -457,7 +458,7 @@ function renderPlay(){
       '<form id="askForm" class="row" style="flex-direction:column;align-items:stretch;gap:14px" autocomplete="off">'+
       '<input id="answer" type="text" aria-label="Your answer in English" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(play.hinted?esc(hintOf(p.en)):"Type it here")+'">'+
       '<div class="row">'+tally(p.streak)+'<span class="note">'+p.streak+' of 5 in a row</span><span class="spacer"></span>'+
-      '<button class="btn" type="button" id="hintBtn"'+(play.hinted?" disabled":"")+'>Hint</button><button class="btn primary" type="submit">Check</button></div></form>'+
+      '<button class="btn" type="button" id="hintBtn"'+(play.hinted?" disabled":"")+'>Hint</button><button class="btn primary" type="submit">Check</button></div><button class="btn small idk" type="button" id="idkBtn">I don&#39;t know</button></form>'+
       '<button class="linkish" id="dropBtn" type="button">Too easy? Swipe left, or tap here, to take it out of the quiz.</button>';
     $("#answer").focus();
   }else if(play.mode==="feedback"){
@@ -465,7 +466,7 @@ function renderPlay(){
     el.innerHTML='<div class="meta">'+themeChip(p.theme)+''+dotsHtml()+'</div>'+
       '<p class="fr">'+esc(p.fr)+'</p>'+
       '<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>Right!</span></p>'
-           :'<p class="verdict ko">'+IC.cross+'<span>Not yet. The count starts again, and this one comes back before you finish.</span></p><p class="yours">'+esc(r.typed)+'</p>')+
+           :'<p class="verdict ko">'+IC.cross+'<span>Not yet. The count starts again, and this one comes back before you finish.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
       '<p class="right">'+esc(p.en)+'</p></div>'+
       '<div class="row"><span class="pop">'+tally(Math.min(p.streak,5))+'</span><span class="note">'+(p.status==="won"?"Five in a row. Validated!":p.streak+" of 5 in a row")+'</span><span class="spacer"></span>'+
       '<button class="btn primary" id="nextBtn" type="button">'+(play.i+1>=play.ids.length?"Finish":"Next")+'</button></div>';
@@ -493,6 +494,7 @@ $("#sheet").addEventListener("click",e=>{
   if(b.id==="startBtn"||b.id==="againBtn")startSession();
   else if(b.id==="nextBtn")next();
   else if(b.id==="dropBtn")dropCurrent();
+  else if(b.id==="idkBtn")check(true);
   else if(b.id==="hintBtn"){play.hinted=true;const v=$("#answer").value;renderPlay();$("#answer").value=v}
   else if(b.dataset.act)decide(b.dataset.id,b.dataset.act);
 });
@@ -530,12 +532,12 @@ function pracRender(){
   if(prac.mode==="ask"){
     el.innerHTML=head+'<form id="pracForm" class="row" style="flex-direction:column;align-items:stretch;gap:14px" autocomplete="off">'+
       '<input id="pracAnswer" type="text" aria-label="Your answer in English" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(prac.hinted?esc(hintOf(q.ans)):"Type it here")+'">'+
-      '<div class="row"><span class="spacer"></span><button class="btn" type="button" id="pracHint"'+(prac.hinted?" disabled":"")+'>Hint</button><button class="btn" type="button" id="pracSkip">Skip</button><button class="btn primary" type="submit">Check</button></div></form>'+
+      '<div class="row"><span class="spacer"></span><button class="btn" type="button" id="pracHint"'+(prac.hinted?" disabled":"")+'>Hint</button><button class="btn" type="button" id="pracSkip">Skip</button><button class="btn primary" type="submit">Check</button></div><button class="btn small idk" type="button" id="pracIdk">I don&#39;t know</button></form>'+
       (q.kind==="phrase"?'<button class="linkish" id="pracDrop" type="button">Too easy? Swipe left, or tap here, to take it out of the quiz.</button>':"");
     if(tab()==="practice")$("#pracAnswer").focus();
   }else{
     const r=prac.last;
-    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>Right!</span></p>':'<p class="verdict ko">'+IC.cross+'<span>Not quite.</span></p><p class="yours">'+esc(r.typed)+'</p>')+
+    el.innerHTML=head+'<div class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?'<p class="verdict ok pop">'+IC.check+'<span>Right!</span></p>':'<p class="verdict ko">'+IC.cross+'<span>Not quite.</span></p>'+(r.typed?'<p class="yours">'+esc(r.typed)+'</p>':"")+'')+
       '<p class="right">'+esc(q.ans)+'</p></div><div class="row"><span class="spacer"></span><button class="btn primary" id="pracNextBtn" type="button">Next</button></div>';
     $("#pracNextBtn").focus();
   }
@@ -548,6 +550,7 @@ $("#pracSheet").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="pracNextBtn"||b.id==="pracSkip")pracNext();
   else if(b.id==="pracDrop")pracDrop();
+  else if(b.id==="pracIdk"){prac.total++;prac.last={ok:false,typed:""};prac.mode="feedback";pracRender()}
   else if(b.id==="pracHint"){prac.hinted=true;const v=$("#pracAnswer").value;pracRender();$("#pracAnswer").value=v}
 });
 
