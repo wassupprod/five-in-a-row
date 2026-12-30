@@ -30,7 +30,12 @@ async function state(request, env) {
     try { body = JSON.parse(text); } catch (e) { return json({ error: "Not JSON." }, 400); }
     const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!isObj(body) || !isObj(body.phrases) || !isObj(body.days)) return json({ error: "Unexpected shape." }, 400);
-    await env.FIVE_KV.put(key, JSON.stringify({ phrases: body.phrases, days: body.days }));
+    // A page loaded before notes existed sends none: keep the stored ones instead of wiping them.
+    let notes = body.notes;
+    if (!isObj(notes)) {
+      try { notes = JSON.parse((await env.FIVE_KV.get(key)) || "{}").notes; } catch (e) { notes = null; }
+    }
+    await env.FIVE_KV.put(key, JSON.stringify({ phrases: body.phrases, days: body.days, notes: isObj(notes) ? notes : {} }));
     return json({ ok: true });
   }
   return json({ error: "Method not allowed." }, 405);

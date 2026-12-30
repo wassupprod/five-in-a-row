@@ -48,8 +48,8 @@ svg.ic{width:20px;height:20px;flex:none;vertical-align:-4px}
 .score span{font-size:12px;font-weight:800}
 .score div{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;font-weight:900}
 .score .sun{background:var(--sun-bg)} .score .sky{background:var(--sky-bg)} .score .good{background:var(--good-bg)}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media (max-width:520px){nav{gap:6px}nav a{flex-direction:column;gap:2px;font-size:12px;padding:8px 2px}}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media (max-width:640px){nav{gap:5px}nav a{flex-direction:column;gap:2px;font-size:12px;padding:8px 2px}}
 nav a{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;text-decoration:none;color:var(--soft);font-weight:800;border:2px solid var(--rule);border-radius:14px;background:var(--sheet)}
 nav a[aria-current="page"]{border-color:var(--accent);color:var(--accent);background:var(--tint)}
 nav a[data-tab="play"]{color:var(--good);border-color:var(--good)}
@@ -83,6 +83,12 @@ section{display:flex;flex-direction:column;gap:18px}
 .idk{align-self:center}
 .copyBox[hidden]{display:none}
 .fixnote{font-size:14px;color:var(--ink)}
+.panel[hidden]{display:none}
+.fiche{border:2px solid var(--rule);border-radius:16px;padding:12px 14px;background:var(--sheet)}
+.fiche summary{font-weight:900;font-size:17px;cursor:pointer;overflow-wrap:anywhere}
+.fiche[open]{border-color:var(--accent)}
+.ficheBody{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;line-height:1.6}
+#noteBody{min-height:180px}
 .linkish{background:none;border:0;padding:0;color:var(--soft);font-size:13px;text-decoration:underline;text-align:left}
 #sheet,#pracSheet,.item{touch-action:pan-y}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px);font-size:14px}
@@ -195,6 +201,7 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
     <a href="#play" data-tab="play"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Play</a>
     <a href="#phrases" data-tab="phrases"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Phrases</a>
     <a href="#practice" data-tab="practice"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>Practice</a>
+    <a href="#notes" data-tab="notes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Notes</a>
     <a href="#stats" data-tab="stats"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</a>
   </nav>
   <div id="banner" class="banner" hidden></div>
@@ -231,6 +238,17 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
 
   <section id="practice" hidden>
     <div class="sheet" id="pracSheet"></div>
+  </section>
+
+  <section id="notes" hidden>
+    <div class="row"><h2 style="font-size:20px;font-weight:900">My notes</h2><span class="spacer"></span><button class="btn primary" id="noteNew" type="button">+ New note</button></div>
+    <form class="panel" id="noteForm" hidden autocomplete="off">
+      <label for="noteTitle">Title<input type="text" id="noteTitle" maxlength="80"></label>
+      <label for="noteBody">Note<textarea id="noteBody" maxlength="5000"></textarea></label>
+      <p class="note" id="noteMsg" aria-live="polite"></p>
+      <div class="row"><button class="btn" type="button" id="noteCancel">Cancel</button><span class="spacer"></span><button class="btn primary" type="submit">Save</button></div>
+    </form>
+    <div id="noteList" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
 
   <section id="stats" hidden>
@@ -275,7 +293,7 @@ const dayKey=(d=new Date())=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.g
 const num=v=>Number.isFinite(+v)?+v:0;
 
 let db=null, mem=false, gotPhrases=false, gotDays=false, memId=0;
-const phrases=new Map(), days=new Map(), pending={}, chain={};
+const phrases=new Map(), days=new Map(), notes=new Map(), pending={}, chain={};
 let play={mode:"idle"}, statsYear=new Date().getFullYear();
 let boot={}, slow=false;
 
@@ -314,6 +332,12 @@ async function connect(){
     s.docs.forEach(d=>{if(pending["days/"+d.id]>0&&days.has(d.id))return;days.set(d.id,cleanDay(d.data()))});
     gotDays=true;renderAll();
   },fail);
+  db.collection("notes").onSnapshot(s=>{
+    const seen=new Set();
+    s.docs.forEach(d=>{seen.add(d.id);if(pending["notes/"+d.id]>0&&notes.has(d.id))return;notes.set(d.id,cleanNote(d.id,d.data()))});
+    for(const id of [...notes.keys()])if(!seen.has(id)&&!(pending["notes/"+id]>0))notes.delete(id);
+    gotNotes=true;renderNotes();
+  },fail);
   db.begin();
 }
 
@@ -322,15 +346,16 @@ function makeStore(){
   const LS="five.state.v1",LC="five.code",F=["answers","right","learned","seconds","points"];
   const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
   const lput=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-  let st={phrases:{},days:{}},ready=false,busy=false,again=false,timer=null,seeded=false;
-  const subs={phrases:[],days:[]};
+  let st={phrases:{},days:{},notes:{}},ready=false,busy=false,again=false,timer=null,seeded=false;
+  const subs={phrases:[],days:[],notes:[]};
   try{const s=JSON.parse(lget(LS)||"null");if(s&&s.phrases&&s.days)st=s}catch(e){}
+  if(!st.notes)st.notes={};
   const snap=c=>({docs:Object.keys(st[c]).filter(id=>!st[c][id].del).map(id=>({id,data:()=>st[c][id]})),metadata:{fromCache:false}});
-  const fire=()=>{ready=true;["phrases","days"].forEach(c=>subs[c].forEach(f=>f(snap(c))))};
+  const fire=()=>{ready=true;["phrases","days","notes"].forEach(c=>subs[c].forEach(f=>f(snap(c))))};
   const say=t=>{const e=$("#syncState");if(e)e.textContent=t};
   function merge(a,b){
-    const out={phrases:Object.assign({},a.phrases),days:Object.assign({},a.days)};
-    for(const id in b.phrases||{}){const r=b.phrases[id],l=out.phrases[id];if(r&&typeof r==="object"&&(!l||num(r.upd)>num(l.upd)))out.phrases[id]=r}
+    const out={phrases:Object.assign({},a.phrases),days:Object.assign({},a.days),notes:Object.assign({},a.notes)};
+    for(const c of ["phrases","notes"])for(const id in b[c]||{}){const r=b[c][id],l=out[c][id];if(r&&typeof r==="object"&&(!l||num(r.upd)>num(l.upd)))out[c][id]=r}
     for(const k in b.days||{}){const r=b.days[k]||{},l=out.days[k]||{},m={};F.forEach(f=>m[f]=Math.max(num(l[f]),num(r[f])));m.upd=Math.max(num(l.upd),num(r.upd));out.days[k]=m}
     return out;
   }
@@ -348,12 +373,13 @@ function makeStore(){
       if(!seeded){
         const fresh=!Object.keys(st.phrases).length,seed=await (await fetch("seed.json",{cache:"no-cache"})).json();
         for(const id in seed.phrases)if(!st.phrases[id])st.phrases[id]=Object.assign({},seed.phrases[id],fresh?{}:{streak:0,seen:0,right:0,last:0,wonOn:"",status:"quiz"},{upd:1});
+        for(const id in seed.notes||{})if(!st.notes[id])st.notes[id]=Object.assign({},seed.notes[id],{upd:1});
         if(fresh)for(const k in seed.days)st.days[k]=Object.assign({},seed.days[k],{upd:1});
         seeded=true;
       }
       const now=JSON.stringify(st);lput(LS,now);
       if(now!==before||!ready)fire();
-      if(now!==JSON.stringify(merge({phrases:{},days:{}},remote)))await api("PUT",now);
+      if(now!==JSON.stringify(merge({phrases:{},days:{},notes:{}},remote)))await api("PUT",now);
       say("Saved on all your devices");
     }catch(e){if(!ready)fire();say("Offline. Saved on this device, will sync later.")}
     busy=false;if(again){again=false;sync()}
@@ -641,6 +667,37 @@ document.addEventListener("click",e=>{
   try{navigator.clipboard.writeText(text).then(()=>{box.hidden=true;msg.textContent=won.length+" phrase"+(won.length===1?"":"s")+" copied. Paste them where you like."},manual)}catch(err){manual()}
 });
 
+/* ---------- notes: personal cheat sheets ---------- */
+let gotNotes=false,noteEditing=null;const noteOpen=new Set();
+function cleanNote(id,d){d=d||{};return {id,title:String(d.title||"Untitled"),body:String(d.body||""),added:num(d.added)}}
+function renderNotes(){
+  const el=$("#noteList"),list=[...notes.values()].sort((a,b)=>a.added-b.added);
+  if(!list.length){el.innerHTML='<p class="note">'+(gotNotes||mem?"No notes yet. Tap “New note” to write your first one.":"Opening your notes…")+'</p>';return}
+  el.innerHTML=list.map(n=>'<details class="fiche" data-id="'+esc(n.id)+'"'+(noteOpen.has(n.id)?" open":"")+'><summary>'+esc(n.title)+'</summary><div class="ficheBody">'+esc(n.body)+
+    '</div><div class="row"><span class="spacer"></span><button class="btn small" type="button" data-note="edit">Edit</button><button class="btn small" type="button" data-note="del">Delete</button></div></details>').join("");
+}
+function noteForm(n){
+  noteEditing=n?n.id:null;$("#noteTitle").value=n?n.title:"";$("#noteBody").value=n?n.body:"";$("#noteMsg").textContent="";
+  $("#noteForm").hidden=false;$("#noteTitle").focus();$("#noteForm").scrollIntoView({block:"nearest"});
+}
+$("#noteNew").addEventListener("click",()=>noteForm(null));
+$("#noteCancel").addEventListener("click",()=>{$("#noteForm").hidden=true});
+$("#noteForm").addEventListener("submit",e=>{
+  e.preventDefault();const title=$("#noteTitle").value.trim(),body=$("#noteBody").value.trim();
+  if(!title){$("#noteMsg").textContent="Give your note a title.";$("#noteTitle").focus();return}
+  const old=noteEditing&&notes.get(noteEditing),id=old?old.id:(db?db.collection("notes").doc().id:"m"+(++memId));
+  const n={id,title:title.slice(0,80),body:body.slice(0,5000),added:old?old.added:Date.now()};
+  notes.set(id,n);save("notes/"+id,{title:n.title,body:n.body,added:n.added});
+  noteOpen.add(id);$("#noteForm").hidden=true;renderNotes();
+});
+$("#noteList").addEventListener("toggle",e=>{const d=e.target.closest(".fiche");if(d){if(d.open)noteOpen.add(d.dataset.id);else noteOpen.delete(d.dataset.id)}},true);
+$("#noteList").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-note]");if(!b)return;const id=b.closest(".fiche").dataset.id;
+  if(b.dataset.note==="edit")noteForm(notes.get(id));
+  else if(b.dataset.sure){notes.delete(id);noteOpen.delete(id);save("notes/"+id,null);renderNotes()}
+  else{b.dataset.sure="1";b.textContent="Really delete?"}
+});
+
 /* ---------- phrases tab ---------- */
 $("#importForm").addEventListener("submit",e=>{
   e.preventDefault();
@@ -759,13 +816,13 @@ $("#yPrev").addEventListener("click",()=>{statsYear--;renderStats()});
 $("#yNext").addEventListener("click",()=>{statsYear++;renderStats()});
 
 /* ---------- shell ---------- */
-function tab(){const t=location.hash.slice(1);return ["play","practice","phrases","stats"].includes(t)?t:"play"}
+function tab(){const t=location.hash.slice(1);return ["play","practice","notes","phrases","stats"].includes(t)?t:"play"}
 function renderTabs(){
   const t=tab();
-  ["play","practice","phrases","stats"].forEach(n=>{$("#"+n).hidden=n!==t;const a=document.querySelector('nav a[data-tab="'+n+'"]');if(n===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  ["play","practice","notes","phrases","stats"].forEach(n=>{$("#"+n).hidden=n!==t;const a=document.querySelector('nav a[data-tab="'+n+'"]');if(n===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 }
 function renderAll(force){
-  renderChrome();renderSelects();renderList();renderStats();
+  renderChrome();renderSelects();renderList();renderStats();renderNotes();
   if(force||play.mode==="idle"||play.mode==="done")renderPlay();
   if(tab()==="practice"&&!prac.q&&gotPhrases)pracNext();
 }

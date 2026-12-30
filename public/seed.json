@@ -1988,5 +1988,17 @@
 "learned": 0,
 "seconds": 181
 }
+},
+"notes": {
+"f001": {
+"title": "Cooking meat (les cuissons)",
+"added": 1,
+"body": "Blue rare = bleu\nRare = saignant\nMedium rare = à point\nMedium = à point, un peu plus cuit\nMedium well = entre à point et bien cuit\nWell done = bien cuit\n\nHow would you like your steak? = Quelle cuisson ?\nOvercooked = trop cuit\nUndercooked = pas assez cuit\n\nGrilled = grillé\nRoasted = rôti\nSteamed = à la vapeur"
+},
+"f002": {
+"title": "Eggs (les œufs)",
+"added": 2,
+"body": "Scrambled eggs = œufs brouillés\nFried egg = œuf au plat\nSunny side up = au plat, non retourné, jaune coulant\nOver easy = au plat, retourné, jaune coulant\nPoached egg = œuf poché\nSoft-boiled egg = œuf à la coque\nHard-boiled egg = œuf dur\nOmelette = omelette\nEggs Benedict = œufs Bénédicte\n\nHow would you like your eggs? = Comment voulez-vous vos œufs ?\nYolk = jaune\nEgg white = blanc"
+}
 }
 }
