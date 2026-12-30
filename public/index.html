@@ -81,6 +81,7 @@ section{display:flex;flex-direction:column;gap:18px}
 .btn.primary:not(:disabled):active{box-shadow:0 1px 0 var(--accent-d)}
 .spacer{flex:1}
 .idk{align-self:center}
+.copyBox[hidden]{display:none}
 .linkish{background:none;border:0;padding:0;color:var(--soft);font-size:13px;text-decoration:underline;text-align:left}
 #sheet,#pracSheet,.item{touch-action:pan-y}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px);font-size:14px}
@@ -222,6 +223,8 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
       <label for="fTheme">Theme<select id="fTheme"><option value="">All themes</option></select></label>
       <label for="fState">Status<select id="fState"><option value="">All</option><option value="quiz">In the quiz</option><option value="won">Validated, to decide</option><option value="aside">Set aside</option></select></label>
     </div>
+    <div class="row"><button class="btn small copyWon" type="button">Copy my validated phrases</button><span class="note copyMsg" aria-live="polite"></span></div>
+    <textarea class="copyBox" id="copyBox1" aria-label="Validated phrases to copy" readonly hidden></textarea>
     <div id="list"></div>
   </section>
 
@@ -245,7 +248,8 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
     </div>
     <div class="panel"><h2>By theme</h2><div id="byTheme" style="display:flex;flex-direction:column;gap:8px"></div></div>
     <div class="panel"><h2>Last 7 days</h2><div class="scroll"><table id="week"></table></div></div>
-    <div class="panel"><h2>Validated this year</h2><div id="wonList"></div></div>
+    <div class="panel"><h2>Validated this year</h2><div class="row"><button class="btn small copyWon" type="button">Copy my validated phrases</button><span class="note copyMsg" aria-live="polite"></span></div>
+      <textarea class="copyBox" id="copyBox2" aria-label="Validated phrases to copy" readonly hidden></textarea><div id="wonList"></div></div>
   </section>
   <footer class="foot"><span class="note" id="syncState"></span><button class="btn small" id="codeChange" type="button">Change my code</button></footer>
 </div>
@@ -601,6 +605,17 @@ function onSwipeLeft(root,pick,act){
 onSwipeLeft($("#sheet"),()=>play.mode==="ask"||play.mode==="feedback"?$("#sheet"):null,dropCurrent);
 onSwipeLeft($("#pracSheet"),()=>prac.q&&prac.q.kind==="phrase"&&prac.mode==="ask"?$("#pracSheet"):null,pracDrop);
 onSwipeLeft($("#list"),t=>{const el=t.closest(".item[data-id]");const p=el&&phrases.get(el.dataset.id);return p&&p.status!=="aside"?el:null},el=>{if(setAside(el.dataset.id))renderAll()});
+
+/* ---------- copy the validated phrases, to paste elsewhere ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".copyWon");if(!b)return;
+  const row=b.parentElement,msg=row.querySelector(".copyMsg"),box=row.nextElementSibling;
+  const won=[...phrases.values()].filter(p=>p.wonOn).sort((a,c)=>a.wonOn.localeCompare(c.wonOn));
+  if(!won.length){msg.textContent="Nothing validated yet. Get a phrase right five times first.";return}
+  const text=won.map(p=>p.fr+" = "+p.en).join("\n");
+  const manual=()=>{box.hidden=false;box.value=text;box.focus();box.select();msg.textContent="Select the text below and copy it."};
+  try{navigator.clipboard.writeText(text).then(()=>{box.hidden=true;msg.textContent=won.length+" phrase"+(won.length===1?"":"s")+" copied. Paste them where you like."},manual)}catch(err){manual()}
+});
 
 /* ---------- phrases tab ---------- */
 $("#importForm").addEventListener("submit",e=>{
