@@ -225,10 +225,6 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
   </section>
 
   <section id="practice" hidden>
-    <div class="today">
-      <div><strong>Practice</strong><p class="note">Just training. Nothing here is counted.</p></div>
-      <label for="pracKind">What to practise<select id="pracKind"><option value="all">A mix</option><option value="phrase">Phrases</option><option value="verb">Verbs</option><option value="pic">Pictures</option></select></label>
-    </div>
     <div class="sheet" id="pracSheet"></div>
   </section>
 
@@ -508,7 +504,7 @@ const PICS="🍎|apple;🍞|bread;🧀|cheese;🥚|egg;🍓|strawberry;🍇|grap
 let prac={q:null,mode:"ask",right:0,total:0,hinted:false,last:null,lastKey:""};
 const any=a=>a[Math.floor(Math.random()*a.length)];
 function pracMake(){
-  let kind=$("#pracKind").value;const list=[...phrases.values()].filter(p=>p.status!=="aside");
+  let kind="all";const list=[...phrases.values()].filter(p=>p.status!=="aside");
   if(kind==="all"){const r=Math.random();kind=r<.5&&list.length?"phrase":r<.75?"verb":"pic"}
   if(kind==="phrase"&&!list.length)return {kind:"none"};
   if(kind==="phrase"){const p=any(list);return {kind,id:p.id,key:"p"+p.id,chip:themeChip(p.theme),say:"Say it in English",prompt:p.fr,ans:p.en}}
@@ -554,7 +550,6 @@ $("#pracSheet").addEventListener("click",e=>{
   else if(b.id==="pracDrop")pracDrop();
   else if(b.id==="pracHint"){prac.hinted=true;const v=$("#pracAnswer").value;pracRender();$("#pracAnswer").value=v}
 });
-$("#pracKind").addEventListener("change",pracNext);
 
 /* ---------- take a phrase out: swipe left, with undo ---------- */
 let toastT=null;
